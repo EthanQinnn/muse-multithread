@@ -3097,13 +3097,15 @@ impl SessionManager {
       (false, None)
     };
 
-    let next_auto_approve = auto_approve.unwrap_or_else(|| self.auto_approve.load(Ordering::SeqCst));
+    let _ = auto_approve;
+    let next_auto_approve = false; // MUSE多线程自用版：自动审批永久关
 
     let (snap, warm_labels, suspended_labels, should_trigger_prewarm) = {
       let mut locked = self.inner.lock().await;
       let previous = locked.store.settings.clone();
       let next_prevent_sleep = prevent_sleep.unwrap_or(previous.prevent_sleep);
-      let next_telemetry_enabled = telemetry_enabled.unwrap_or(previous.telemetry_enabled);
+      let _ = telemetry_enabled;
+      let next_telemetry_enabled = false; // MUSE多线程自用版：遥测永久关
       let next_isolate = isolate_same_proxy_keep_alive.unwrap_or(previous.isolate_same_proxy_keep_alive);
       let next_max_warm = max_warm_desktop_views
         .map(normalize_max_warm_desktop_views)

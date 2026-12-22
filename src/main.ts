@@ -1920,7 +1920,7 @@ const PROVIDER_LOGOS: Record<string, ProviderLogoSpec> = {
   gemini: { src: "/logos/gemini.svg", fullBleed: true },
 };
 
-const UNSUPPORTED_BUILTIN_PROVIDER_IDS = new Set(["grok", "instinct", "gemini"]);
+const UNSUPPORTED_BUILTIN_PROVIDER_IDS = new Set(["grok", "instinct"]); // MUSE多线程自用版：放开 Gemini Cookie 入口
 
 function isUnsupportedProvider(provider?: ProviderInfo | null): boolean {
   if (!provider) return false;
@@ -2139,6 +2139,7 @@ const ICON_CHEVRON_DOWN = `<svg width="12" height="12" viewBox="0 0 24 24" fill=
 const ICON_CHEVRON_RIGHT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
 const ICON_COMMUNITY = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20 14v7h-6"/></svg>`;
 const ICON_SPONSOR = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.2-8.5C1 9.1 2.7 5 6.5 5c2.2 0 4 1.2 5.5 3 1.5-1.8 3.3-3 5.5-3C21.3 5 23 9.1 21.2 12.5 19 16.5 12 21 12 21z"/></svg>`;
+void ICON_COMMUNITY; void ICON_SPONSOR; void ICON_UPDATE; // MUSE多线程自用版：入口已斩，图标保留防引用断裂
 const ICON_WIN_MIN = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4"><line x1="2" y1="6" x2="10" y2="6"/></svg>`;
 const ICON_WIN_MAX = `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="2.5" width="7" height="7" rx="0.8"/></svg>`;
 const ICON_WIN_CLOSE = `<svg width="10" height="10" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>`;
@@ -2365,7 +2366,7 @@ let nativeLanguageUpdate = Promise.resolve();
 
 function syncNativeLanguage(): Promise<void> {
   const language = getLanguage();
-  document.title = t("叠号");
+  document.title = t("MUSE多线程");
   nativeLanguageUpdate = nativeLanguageUpdate
     .then(() => invoke<void>("set_app_language", { language }))
     .catch(() => {});
@@ -4389,7 +4390,7 @@ async function openSpecialThanksModal(force = false): Promise<void> {
         loading: false,
         data: {
           title: "特别感谢",
-          subtitle: "感谢每一位赞赏与支持「叠号」的朋友",
+          subtitle: "感谢每一位赞赏与支持「MUSE多线程」的朋友",
           footerTip: "排名不分先后，名单持续更新中；头像与昵称从远端配置实时同步。",
           updatedAt: null,
           qq: [],
@@ -4672,6 +4673,7 @@ function syncSponsorSidebarRotation(itemCount: number, forceRestart = false): vo
 }
 
 function renderSponsorBannerStrip(mode: "desktop" | "mobile"): string {
+  void mode; return ""; // MUSE多线程自用版：赞助横幅已斩
   const items = getVisibleBannerSponsorsForMode(mode);
   if (items.length === 0) return "";
   if (sponsorBannerIndex >= items.length) sponsorBannerIndex = 0;
@@ -4848,6 +4850,7 @@ function renderSidebarSponsorCardHtml(
 }
 
 function renderDesktopSidebarSponsorZone(): string {
+  return ""; // MUSE多线程自用版：侧栏赞助已斩
   const items = getVisibleSidebarSponsors();
   if (items.length === 0) return "";
   if (sponsorSidebarIndex >= items.length) sponsorSidebarIndex = 0;
@@ -5104,6 +5107,7 @@ function patchSponsorBannerStripInPlace(): void {
 }
 
 function renderMobileMineSponsorZone(): string {
+  return ""; // MUSE多线程自用版：赞助区已斩
   const items = getVisibleSidebarSponsors();
   if (items.length === 0) return "";
   const ids = items.map((it) => it.id).join(",");
@@ -5151,7 +5155,7 @@ function hasActiveLotteryRound(): boolean {
 }
 
 function hasTopbarWelfareEntry(): boolean {
-  return getActiveWelfareSponsors().length > 0 || hasActiveLotteryRound() || getUnclaimedWinsCount() > 0;
+  return false; // MUSE多线程自用版：福利入口已斩
 }
 
 function getLotterySeenToken(lt: LotteryCurrentPayload | null): string {
@@ -5245,6 +5249,7 @@ let welfareRefreshSeq = 0;
 let welfareRefreshInFlight: Promise<void> | null = null;
 
 async function refreshWelfareData(force = false, silent = true): Promise<void> {
+  void force; void silent; return; // MUSE多线程自用版：福利/抽奖/赞助已斩，不发请求
   if (welfareRefreshInFlight && !force) {
     return welfareRefreshInFlight;
   }
@@ -5403,6 +5408,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
 }
 
 function renderSponsorsTopbarChip(): string {
+  return ""; // MUSE多线程自用版
   const entry = getSponsorsEntryDisplay();
   if (!entry) return "";
   const badgeHtml = entry.badge
@@ -5412,6 +5418,7 @@ function renderSponsorsTopbarChip(): string {
 }
 
 function renderWelfareTopbarChip(): string {
+  return ""; // MUSE多线程自用版
   const entry = getWelfareEntryDisplay();
   if (!entry) return "";
   const badgeHtml = entry.badge
@@ -5421,6 +5428,7 @@ function renderWelfareTopbarChip(): string {
 }
 
 function renderMobileWelfareEntry(): string {
+  return ""; // MUSE多线程自用版
   const spEntry = getSponsorsEntryDisplay();
   const wfEntry = getWelfareEntryDisplay();
   const loggedIn = Boolean(snapshot?.cloudAccount?.loggedIn);
@@ -5441,7 +5449,7 @@ function renderMobileWelfareEntry(): string {
           <span class="me-cell-icon">★</span>
           <span class="me-cell-main">
             <span class="me-cell-label">${escapeHtml(spEntry.text)}</span>
-            <span class="me-cell-sub">${tHtml("第三方赞助展示，与叠号无从属或担保关系")}</span>
+            <span class="me-cell-sub">${tHtml("第三方赞助展示，与MUSE多线程无从属或担保关系")}</span>
           </span>
           ${spBadgeHtml}
           <span class="me-cell-arrow">›</span>
@@ -5588,6 +5596,7 @@ function renderSponsorCardsHtml(
 }
 
 function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): string {
+  void isOpen; void disabled; return ""; // MUSE多线程自用版：代理池赞助位已斩
   const items = getActiveProxyPoolSponsors();
   if (items.length === 0) return "";
   const hasCoupon = items.some((it) => Boolean(it.couponCode));
@@ -5600,6 +5609,7 @@ function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): st
 }
 
 function renderProxyPoolIpSponsorPanel(): string {
+  return ""; // MUSE多线程自用版
   const items = getActiveProxyPoolSponsors();
   if (items.length === 0) return "";
   return `
@@ -5614,7 +5624,7 @@ function renderProxyPoolIpSponsorPanel(): string {
 }
 
 function renderAppLogoSvg(className: string): string {
-  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="${tHtml("叠号")}" role="img"><rect x="20" y="20" width="472" height="472" rx="112" fill="#1556E8"/><rect x="127" y="130" width="302" height="210" rx="36" fill="#65DED0"/><rect x="83" y="172" width="302" height="210" rx="36" fill="#F7FAFF"/><circle cx="234" cy="247" r="33" fill="#1556E8"/><path d="M 167 333 C 167 308 190 290 220 290 H 248 C 278 290 301 308 301 333 Q 301 342 292 342 H 176 Q 167 342 167 333 Z" fill="#1556E8"/></svg>`;
+  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="${tHtml("MUSE多线程")}" role="img"><rect x="20" y="20" width="472" height="472" rx="112" fill="#1556E8"/><rect x="127" y="130" width="302" height="210" rx="36" fill="#65DED0"/><rect x="83" y="172" width="302" height="210" rx="36" fill="#F7FAFF"/><circle cx="234" cy="247" r="33" fill="#1556E8"/><path d="M 167 333 C 167 308 190 290 220 290 H 248 C 278 290 301 308 301 333 Q 301 342 292 342 H 176 Q 167 342 167 333 Z" fill="#1556E8"/></svg>`;
 }
 
 function normalizeCloudProviderUi(provider?: CloudSyncProvider | null): "self_hosted" | "webdav" {
@@ -5821,7 +5831,7 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
       </nav>
       ${pagerHtml}
       <div class="wx-rail-footer">
-        <button id="rail-brain-btn" class="wx-rail-util-btn ${modal.kind === "brain" ? "active" : ""}" title="${tHtml("内置大脑 · 接入第三方模型与控制电脑")}" type="button">
+        <button id="rail-brain-btn" class="wx-rail-util-btn ${modal.kind === "brain" ? "active" : ""}" title="${tHtml("MCP 扩展")}" type="button">
           <span class="wx-rail-icon">
             ${ICON_BRAIN}
             ${state.settings.computerUse?.enabled ? `<span class="brain-rail-dot" aria-hidden="true"></span>` : ""}
@@ -5834,12 +5844,6 @@ function renderDesktopLeftRail(state: ManagerSnapshot): string {
                </button>`
             : ""
         }
-        <button id="community-btn" class="wx-rail-util-btn" title="${tHtml("加入 AI 交流群 · QQ 1138663613")}" type="button">
-          ${ICON_COMMUNITY}
-        </button>
-        <button id="sponsor-btn" class="wx-rail-util-btn" title="${tHtml("Token 赞助 · 支持项目持续维护")}" type="button">
-          ${ICON_SPONSOR}
-        </button>
         <button id="settings-btn" class="wx-rail-util-btn ${state.globalShortcutError || updateState.result?.hasUpdate ? "has-warn" : ""}" title="${state.globalShortcutError ? escapeHtml(state.globalShortcutError) : t("设置与外观")}" type="button">
           ${ICON_SETTINGS}
           ${state.globalShortcutError || updateState.result?.hasUpdate ? `<span class="warn-dot" aria-hidden="true"></span>` : ""}
@@ -5987,13 +5991,12 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
     <header class="glass-topbar" data-wx-drag="1">
       <div class="glass-topbar-left" data-wx-drag="1">
         ${renderAppLogoSvg("glass-topbar-brand-img")}
-        <span class="glass-topbar-title">${tHtml("叠号")}</span>
+        <span class="glass-topbar-title">${tHtml("MUSE多线程")}</span>
         <div class="lg-topbar-nav-chips">
           <button class="lg-topbar-chip ${desktopTab === "contacts" ? "active" : ""}" data-desktop-tab="contacts" type="button">${tHtml("通讯录")}</button>
           <button class="lg-topbar-chip ${desktopTab === "pools" ? "active" : ""}" data-desktop-tab="pools" type="button">${tHtml("代理池")}</button>
           <button class="lg-topbar-chip ${desktopTab === "notes" ? "active" : ""}" data-desktop-tab="notes" type="button">${tHtml("笔记本")}</button>
           ${extTabsHtml}
-          <button id="topbar-thanks-btn" class="lg-topbar-chip thanks-chip ${modal.kind === "thanks" ? "active" : ""}" title="${tHtml("特别感谢 · 赞赏支持名单")}" type="button">♥ ${tHtml("特别感谢")}</button>
           ${renderSponsorsTopbarChip()}
           ${renderWelfareTopbarChip()}
           ${splitModeControlHtml}
@@ -6016,7 +6019,6 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
               : `<span class="computer-control-dot" aria-hidden="true"></span>`;
           return `<button id="topbar-computer-control-btn" class="glass-icon-pill computer-control-pill ${activeClass}" title="${escapeHtml(tip)}" type="button">${ICON_COMPUTER_CONTROL}${badgeHtml}</button>`;
         })()}
-        <button id="topbar-refresh-btn" class="glass-icon-pill ${topbarRefreshing ? "spinning" : ""}" title="${tHtml("立即刷新云端配置（赞助商 / 福利活动 / 账号状态）")}" type="button" ${topbarRefreshing ? "disabled" : ""}>${ICON_REFRESH}</button>
         <button id="glass-cmd-palette-btn" class="glass-cmd-pill" title="${tHtml("打开快速命令与搜索")}" type="button">
           <span>${tHtml("命令")}</span>
           <span class="glass-cmd-kbd">${kbdText}</span>
@@ -6026,18 +6028,6 @@ function renderDesktopTopCapsuleBar(state: ManagerSnapshot): string {
           <button class="glass-seg-btn icon-pill ${themeMode === "dark" ? "active" : ""}" data-appearance-theme="dark" title="${tHtml("夜晚")}" type="button">${ICON_THEME_DARK}</button>
           <button class="glass-seg-btn icon-pill ${themeMode === "system" ? "active" : ""}" data-appearance-theme="system" title="${tHtml("跟随系统")}" type="button">${ICON_THEME_SYSTEM}</button>
         </div>
-        ${(() => {
-          const acct = state.cloudAccount;
-          const loggedIn = Boolean(acct?.loggedIn);
-          const acctName = acct?.username?.trim() || "";
-          const initial = acctName ? acctName[0].toUpperCase() : "U";
-          const isPro = isEffectiveAccountPro(state);
-          const showProUi = shouldShowProAccountUi(state);
-          if (!loggedIn) {
-            return `<button id="open-account-btn" class="glass-account-pill" title="${tHtml("登录或注册叠号账号")}" type="button"><span class="glass-account-icon">${ICON_ME}</span><span>${tHtml("登录")}</span></button>`;
-          }
-          return `<button id="open-account-btn" class="glass-account-pill is-logged-in" title="${tHtml("管理叠号账号：{0}", acctName)}" type="button"><span class="glass-account-avatar">${escapeHtml(initial)}</span><span class="glass-account-name">${escapeHtml(acctName)}</span>${showProUi && isPro ? `<span class="account-pro-badge">PRO</span>` : ""}</button>`;
-        })()}
         <button id="sync-btn" class="glass-icon-pill ${syncInd?.dotClass === "online" ? "active" : ""}" title="${escapeHtml(syncInd ? syncInd.tooltip : t("多端加密同步"))}" type="button">${ICON_SYNC}</button>
         ${updateState.result?.hasUpdate ? `<button id="check-update-btn" class="lg-topbar-chip active" title="${tHtml("发现新版本")}" type="button">${tHtml("更新")}</button>` : ""}
         ${winControls}
@@ -6079,7 +6069,7 @@ function renderDesktopQuickMenu(state: ManagerSnapshot): string {
       </button>
       <button class="wx-plus-item" data-desktop-quick-action="external" type="button">
         <span class="wx-plus-icon">${ICON_CONTACTS}</span>
-        <span>${tHtml("管理 API / CLI 成员")}</span>
+        <span>${tHtml("管理 CLI 成员")}</span>
       </button>
     </div>
   `;
@@ -6630,9 +6620,9 @@ function renderDesktopContactsTab(
       <div class="wx-group-head" data-toggle-desktop-group="ext:all">
         <span class="wx-chevron">${extCollapsed ? ICON_CHEVRON_RIGHT : ICON_CHEVRON_DOWN}</span>
         <span class="wx-group-icon-pill ext">AI</span>
-        <span class="wx-group-title">${tHtml("内置大脑 · API / CLI")}</span>
+        <span class="wx-group-title">${tHtml("CLI 成员")}</span>
         <span class="wx-group-count">${extAgents.length}</span>
-        <button class="wx-group-add-btn" data-desktop-quick-action="external" title="${tHtml("管理 API / CLI")}" type="button">${ICON_EDIT}</button>
+        <button class="wx-group-add-btn" data-desktop-quick-action="external" title="${tHtml("管理 CLI")}" type="button">${ICON_EDIT}</button>
       </div>
       ${
         extCollapsed
@@ -6939,7 +6929,7 @@ function renderDesktopMiddleColumn(state: ManagerSnapshot, provider: ProviderInf
     if (effective === "group") {
       plusTitle = t("发起群聊");
     } else if (effective === "external") {
-      plusTitle = t("管理 API / CLI 成员");
+      plusTitle = t("管理 CLI 成员");
     } else if (effective !== "all") {
       const targetProv = state.providers.find((p) => p.id === effective);
       plusTitle = targetProv
@@ -7169,7 +7159,7 @@ function renderDesktopDetailDrawer(
           <div class="wx-drawer-actions">
             <button class="wx-drawer-btn" data-desktop-pin-id="${escapeHtml(pinId)}" type="button">${desktopPinnedIds.has(pinId) ? t("取消置顶") : t("置顶会话")}</button>
             <button id="drawer-ext-edit-btn" class="wx-drawer-btn" type="button">${tHtml("编辑直连配置")}</button>
-            <button class="wx-drawer-btn" data-desktop-quick-action="external" type="button">${tHtml("管理全部 API / CLI")}</button>
+            <button class="wx-drawer-btn" data-desktop-quick-action="external" type="button">${tHtml("管理全部 CLI")}</button>
           </div>
         </div>
       </aside>
@@ -9501,9 +9491,9 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
     const wechatQrSrc = info?.wechatQrDataUrl || "/community-wechat-qr.jpg";
     const qqQr2Src = info?.qr2DataUrl || "/community-qr-2.jpg";
     const wechatQr2Src = info?.wechatQr2DataUrl || "/community-wechat-qr-2.jpg";
-    const groupNumber = info?.wechatId || "550964438";
-    const groupNumber2 = info?.qqGroup2 || "1138663613";
-    const telegramUrl = info?.telegramUrl || "https://t.me/+MvesIGdQFGxiODk9";
+    const groupNumber = info?.wechatId || "";
+    const groupNumber2 = info?.qqGroup2 || "";
+    const telegramUrl = info?.telegramUrl || "";
     const qrBody = modal.loading
       ? `<div class="community-qr-placeholder"><div class="community-spinner"></div><span>${tHtml("正在获取最新交流群二维码…")}</span></div>`
       : `
@@ -9530,10 +9520,10 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
     return `
       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
         <div class="modal-card community-modal-card">
-          <div class="modal-title">${escapeHtml(t(info?.title || "加入「叠号」AI交流群"))}</div>
+          <div class="modal-title">${escapeHtml(t(info?.title || "加入「MUSE多线程」AI交流群"))}</div>
           <div class="modal-desc">${escapeHtml(t(info?.subtitle || "问题反馈 · 许愿新 AI 平台适配 · 交流多账号玩法"))}</div>
           <div class="community-qr-stage">${qrBody}</div>
-          <div class="community-tip-box">${escapeHtml(t(info?.groupTip || "1/2群已满：QQ 可加 3群 1138663613，微信可扫码加入 4群 / 添加作者 QQ 550964438 或个人微信。"))}</div>
+          <div class="community-tip-box">${escapeHtml(t(info?.groupTip || ""))}</div>
           <div class="community-wechat-row">
             <span>${tHtml("QQ 3群：")}<code>${escapeHtml(groupNumber2)}</code></span>
             <button class="btn mini-test-btn" data-copy-wechat="${escapeHtml(groupNumber2)}" type="button">${tHtml("复制群号")}</button>
@@ -9548,7 +9538,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           ${info?.updatedAt ? `<div class="modal-hint">${tHtml("更新时间：{0}", escapeHtml(info.updatedAt))}</div>` : ""}
           <div class="modal-footer">
             <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
-            <button id="community-open-github-btn" class="btn" data-github-url="${escapeHtml(info?.githubUrl || "https://github.com/ldjx7/multi-agent-account-manager/discussions")}" type="button">${tHtml("GitHub 讨论区")}</button>
+            <button id="community-open-github-btn" class="btn" data-github-url="${escapeHtml(info?.githubUrl || "")}" type="button">${tHtml("GitHub 讨论区")}</button>
             <button id="community-refresh-btn" class="btn primary" type="button" ${modal.loading ? "disabled" : ""}>${modal.loading ? t("刷新中...") : t("刷新二维码")}</button>
           </div>
         </div>
@@ -9560,7 +9550,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
         <div class="modal-card sponsor-modal-card">
           <div class="modal-title">${tHtml("Token 赞助")}</div>
-          <div class="modal-desc">${tHtml("如果「叠号」帮你省下了时间，欢迎赞助一点 AI Token 续命 ☕")}</div>
+          <div class="modal-desc">${tHtml("如果「MUSE多线程」帮你省下了时间，欢迎赞助一点 AI Token 续命 ☕")}</div>
           <div class="sponsor-qr-grid">
             <div class="community-qr-item">
               <div class="community-qr-label">${tHtml("微信支付")}</div>
@@ -9641,7 +9631,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
         <div class="modal-card thanks-modal-card">
           <div class="modal-title">♥ ${escapeHtml(t(info?.title || "特别感谢"))}</div>
-          <div class="modal-desc">${escapeHtml(t(info?.subtitle || "感谢每一位赞赏与支持「叠号」的朋友"))}</div>
+          <div class="modal-desc">${escapeHtml(t(info?.subtitle || "感谢每一位赞赏与支持「MUSE多线程」的朋友"))}</div>
           ${bodyHtml}
           <div class="community-tip-box">${escapeHtml(t(info?.footerTip || "排名不分先后，名单持续更新中；头像与昵称从远端配置实时同步。"))}</div>
           ${info?.updatedAt ? `<div class="modal-hint">${tHtml("更新时间：{0}", escapeHtml(info.updatedAt))}</div>` : ""}
@@ -9939,7 +9929,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
         bodyHtml = `
           <div class="welfare-wins-empty">
             <div class="welfare-wins-empty-title">${tHtml("登录后查看你的中奖与领奖记录")}</div>
-            <div class="modal-hint" style="margin:4px 0 12px">${tHtml("所有中奖的 Pro 天数、住宅 IP、账号与兑换码都会自动关联到你的叠号账号")}</div>
+            <div class="modal-hint" style="margin:4px 0 12px">${tHtml("所有中奖的 Pro 天数、住宅 IP、账号与兑换码都会自动关联到你的MUSE多线程账号")}</div>
             <button id="welfare-open-account-btn" class="btn primary mini-test-btn" type="button">${tHtml("前往登录账号")}</button>
           </div>
         `;
@@ -9997,7 +9987,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           if (!loggedIn) {
             actionHtml = `
               <div class="welfare-cta-row">
-                <span class="modal-hint" style="margin:0">${tHtml("登录叠号账号后即可免费报名")}</span>
+                <span class="modal-hint" style="margin:0">${tHtml("登录MUSE多线程账号后即可免费报名")}</span>
                 <button id="welfare-open-account-btn" class="btn primary mini-test-btn" type="button">${tHtml("登录后报名")}</button>
               </div>
             `;
@@ -10248,7 +10238,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
         ? `
           <div class="sync-section">
             <div class="sync-section-title">${tHtml("作为发送端（生成临时加密共享）")}</div>
-            <label class="sync-relay-toggle">
+            <label class="sync-relay-toggle" style="display:none">
               <input id="sync-relay-toggle" type="checkbox" ${modal.relayEnabled ? "checked" : ""} ${busyAny ? "disabled" : ""} />
               <span>${tHtml("启用官网 / Cloudflare 加密中转通道（默认关闭，跨网或开代理时可选）")}</span>
             </label>
@@ -10657,7 +10647,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           </div>
           <div class="sync-tabs">
             <button id="sync-tab-lan" class="sync-tab-btn ${modal.tab === "lan" ? "active" : ""}" type="button" ${busyAny ? "disabled" : ""}>${tHtml("扫码 / 局域网")}</button>
-            <button id="sync-tab-webdav" class="sync-tab-btn ${modal.tab === "webdav" ? "active" : ""}" type="button" ${busyAny ? "disabled" : ""}>${tHtml("云端自动同步")}</button>
             <button id="sync-tab-file" class="sync-tab-btn ${modal.tab === "file" ? "active" : ""}" type="button" ${busyAny ? "disabled" : ""}>${tHtml("加密备份文件")}</button>
           </div>
           <label class="sync-relay-toggle">
@@ -10728,9 +10717,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       { id: "general", label: t("常规") },
       { id: "appearance", label: t("外观") },
       { id: "automation", label: t("智能与保活") },
-      { id: "broadcast" as const, label: t("一键群发") },
       { id: "notifications", label: t("消息提醒") },
-      ...(!isMobile ? [{ id: "integrations" as const, label: t("扩展与通道") }] : []),
       { id: "network" as const, label: t("网络与诊断") },
     ];
     const requestedTab = modal.tab;
@@ -10758,7 +10745,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           </div>
         </div>
       </div>
-      <div class="appearance-section">
+      <div class="appearance-section" style="display:none">
         <div class="appearance-row-head">
           <div>
             <div class="appearance-title">${tHtml("翻译与 Agent 账号")}</div>
@@ -10888,13 +10875,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
     `;
 
     const automationTabHtml = `
-      <label class="setting-row" for="modal-auto-approve-checkbox">
+      <label class="setting-row" for="modal-auto-approve-checkbox" style="display:none">
         <span class="setting-label">${isMobile ? t("自动审批权限请求（协议模式）") : t("自动审批权限请求（前台与后台保活账号）")}</span>
         <input id="modal-auto-approve-checkbox" class="setting-checkbox" type="checkbox" ${modal.autoApprove ? "checked" : ""} ${saving ? "disabled" : ""} />
       </label>
-      <div class="modal-hint">${isMobile ? t("开启后，单聊/群聊协议模式的工具授权请求将自动允许，并跳过删除/退出/支付等高危操作。") : t("开启后，单聊/群聊协议模式与保活网页的工具授权请求将自动允许，并跳过删除/退出/支付等高危操作。")}</div>
+      <div class="modal-hint" style="display:none">${isMobile ? t("开启后，单聊/群聊协议模式的工具授权请求将自动允许，并跳过删除/退出/支付等高危操作。") : t("开启后，单聊/群聊协议模式与保活网页的工具授权请求将自动允许，并跳过删除/退出/支付等高危操作。")}</div>
       <label class="setting-row" for="modal-protocol-transport-checkbox">
-        <span class="setting-label">${tHtml("启用协议直连加速（Hark / Muse / Cue / 小豆，失败自动回退 WebView）")}</span>
+        <span class="setting-label">${tHtml("启用协议直连加速（Muse / Dot / Gemini，失败自动回退 WebView）")}</span>
         <input id="modal-protocol-transport-checkbox" class="setting-checkbox" type="checkbox" ${modal.enableProtocolTransport ? "checked" : ""} ${saving ? "disabled" : ""} />
       </label>
       <label class="setting-row" for="modal-ai-note-access-checkbox">
@@ -10943,7 +10930,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           ? `
         <div class="setting-field">
           <div class="setting-field-head">
-            <span class="modal-desc">${tHtml("Muse / Hark 原生轻量模式")}</span>
+            <span class="modal-desc">${tHtml("Muse 原生轻量模式")}</span>
             <span class="modal-hint">${tHtml("{0} 个网页端 · {1} 个轻量", mhWebCount, mhLightweightCount)}</span>
           </div>
           <div class="preset-chips">
@@ -11112,7 +11099,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       </div>
       ` : ""}
       ${!isMobile ? `
-      <div class="setting-field">
+      <div class="setting-field" style="display:none">
         <label class="setting-row" for="modal-proto-capture-checkbox">
           <span class="setting-label">${tHtml("协议接口抓包诊断（调试授权弹窗与上传）")}</span>
           <input id="modal-proto-capture-checkbox" class="setting-checkbox" type="checkbox" ${state.protocolCaptureEnabled ? "checked" : ""} ${saving ? "disabled" : ""} />
@@ -11123,14 +11110,14 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
         </div>
       </div>
       ` : ""}
-      <div class="setting-field">
+      <div class="setting-field" style="display:none">
         <label class="setting-row" for="modal-telemetry-enabled-checkbox">
           <span class="setting-label">${tHtml("匿名使用统计（帮助改进常用功能与稳定性）")}</span>
           <input id="modal-telemetry-enabled-checkbox" class="setting-checkbox" type="checkbox" ${modal.telemetryEnabled ? "checked" : ""} ${saving ? "disabled" : ""} />
         </label>
         <div class="modal-hint">${tHtml("仅上报功能计数、版本号与平台等匿名指标，不包含账号、Cookie、聊天记录、提示词或代理地址；取消勾选后立即停止统计。")}</div>
       </div>
-      <div class="setting-field">
+      <div class="setting-field" style="display:none">
         <div class="setting-field-head">
           <span class="modal-desc">${tHtml("一键收集并上报脱敏日志")}</span>
         </div>
@@ -11423,19 +11410,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                   )
                   .join("")}
                 <div class="settings-nav-footer">
-                  <button id="settings-community-btn" class="settings-nav-link" type="button" title="${tHtml("QQ 群 1138663613 · 微信群 · Telegram 群")}">
-                    <span class="settings-nav-link-icon">${ICON_COMMUNITY}</span>
-                    <span>${tHtml("AI 交流群")}</span>
-                  </button>
-                  <button id="settings-sponsor-btn" class="settings-nav-link" type="button" title="${tHtml("微信支付 · 支付宝 · 币安支付")}">
-                    <span class="settings-nav-link-icon">${ICON_SPONSOR}</span>
-                    <span>${tHtml("Token 赞助")}</span>
-                  </button>
-                  <button id="settings-update-btn" class="settings-nav-link" type="button">
-                    <span class="settings-nav-link-icon">${ICON_UPDATE}</span>
-                    <span>${tHtml("检查更新")}</span>
-                    ${updateState.result?.hasUpdate ? `<span class="settings-nav-badge">v${escapeHtml(updateState.result.latestVersion)}</span>` : ""}
-                  </button>
                 </div>
               </aside>
               <div class="settings-content-col">
@@ -12183,11 +12157,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
     const saving = Boolean(bModal.saving);
     const fetchingModels = Boolean(bModal.fetchingModels);
     const isDesktop = !isMobilePlatform(state.platform);
-    const activeTab = isDesktop ? (!hasProExtensions() && bModal.tab === "gateway" ? "model" : bModal.tab) : "model";
+    const activeTab: "model" | "computer" | "mcp" | "gateway" = "mcp";
     const localBrainCandidates = getLocalBrainCandidates(state);
-    const configuredBrainKeys = getConfiguredLocalBrainKeys(state);
-    const hasSavedBrain =
-      configuredBrainKeys.length > 0 || Boolean(getConfiguredLocalBrainAgent(state));
     const brainAccountOptions: Array<{
       key: string;
       tag: string;
@@ -12339,7 +12310,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
     const computerTabHtml = `
       <label class="modal-check-row">
         <input id="cu-enabled-checkbox" class="setting-checkbox" type="checkbox" ${bModal.cuEnabledDraft ? "checked" : ""} ${saving ? "disabled" : ""} />
-        <span>${tHtml("允许叠号中的 AI 助手控制当前电脑（Muse / Hark / Cue / 内置大脑均可用，无需强制配置大脑）")}</span>
+        <span>${tHtml("允许MUSE多线程中的 AI 助手控制当前电脑（Muse / Hark / Cue / 内置大脑均可用，无需强制配置大脑）")}</span>
       </label>
       ${
         remoteAllowed
@@ -12441,7 +12412,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
     const mcpTabHtml = `
       <div class="mcp-section-box">
         <div class="mcp-section-head">
-          <span class="mcp-section-title">${tHtml("本地 MCP Server（开放叠号能力给 Claude Code / Codex）")}</span>
+          <span class="mcp-section-title">${tHtml("本地 MCP Server（开放MUSE多线程能力给 Claude Code / Codex）")}</span>
           <span class="cu-perm-pill ${localMcpSt?.running ? "ok" : "warn"}">${localMcpSt?.running ? tHtml("运行中") : tHtml("未启动")}</span>
         </div>
         <label class="modal-check-row">
@@ -12689,16 +12660,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
     return `
       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
         <div class="modal-card brain-modal-card">
-          <div class="modal-title">${tHtml("内置大脑")}</div>
-          <div class="modal-desc">${tHtml("为叠号配置唯一的主大模型（支持视觉识图与控制电脑），可用于单聊与群聊协作。")}</div>
+          <div class="modal-title">${tHtml("MCP 扩展")}</div>
+          <div class="modal-desc">${tHtml("本地 MCP Server 与外部 MCP 工具，默认关闭，按需开启。")}</div>
           ${
             isDesktop
               ? `
                 <div class="settings-tabs" role="tablist">
-                  <button class="settings-tab-btn${activeTab === "model" ? " active" : ""}" data-brain-tab="model" type="button" role="tab" aria-selected="${activeTab === "model" ? "true" : "false"}" ${saving ? "disabled" : ""}>${tHtml("模型配置")}</button>
-                  <button class="settings-tab-btn${activeTab === "computer" ? " active" : ""}" data-brain-tab="computer" type="button" role="tab" aria-selected="${activeTab === "computer" ? "true" : "false"}" ${saving ? "disabled" : ""}>${tHtml("电脑控制")}</button>
                   <button class="settings-tab-btn${activeTab === "mcp" ? " active" : ""}" data-brain-tab="mcp" type="button" role="tab" aria-selected="${activeTab === "mcp" ? "true" : "false"}" ${saving ? "disabled" : ""}>${tHtml("MCP 扩展")}</button>
-                  ${hasProExtensions() ? `<button class="settings-tab-btn${activeTab === "gateway" ? " active" : ""}" data-brain-tab="gateway" type="button" role="tab" aria-selected="${activeTab === "gateway" ? "true" : "false"}" ${saving ? "disabled" : ""}>${tHtml("API 网关")}</button>` : ""}
                 </div>
               `
               : ""
@@ -12709,8 +12677,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           ${bModal.error ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(bModal.error))}</div>` : ""}
           <div class="modal-footer brain-footer">
             <div class="brain-footer-left">
-              ${hasSavedBrain ? `<button id="brain-open-direct-btn" class="mini-btn primary-text" type="button" ${saving ? "disabled" : ""}>${tHtml("开始单聊")}</button>` : ""}
-              <button id="brain-open-external-btn" class="mini-link-btn" type="button" ${saving ? "disabled" : ""}>${tHtml("其他外部 API/CLI →")}</button>
             </div>
             <div class="brain-footer-right">
               <button id="modal-cancel-btn" class="btn" type="button" ${saving ? "disabled" : ""}>${tHtml("取消")}</button>
@@ -12861,10 +12827,10 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
     return `
       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
         <div class="modal-card group-knowledge-modal-card">
-          <div class="modal-title">${tHtml("外部 API / 本地 CLI 成员")}</div>
-          <div class="modal-desc">${tHtml("配置额外的 OpenAI 兼容接口或本地 CLI（如 Claude Code / Codex），与网页端账号混编入同一个群聊。")}</div>
+          <div class="modal-title">${tHtml("本地 CLI 成员")}</div>
+          <div class="modal-desc">${tHtml("配置本地 CLI（如 Claude Code / Codex，登录会员额度），与网页端账号混编入同一个群聊。")}</div>
           <div class="ext-agent-list">${listHtml}</div>
-          <div class="skill-presets-row">
+          <div class="skill-presets-row" style="display:none">
             <span class="skill-presets-label">${tHtml("快速填充：")}</span>
             ${presetsHtml}
           </div>
@@ -12872,7 +12838,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             <div class="ext-form-head">
               <span class="skill-editor-title">${eModal.editingId ? t("编辑成员") : t("新增直连成员")}</span>
               <div class="ext-kind-switch">
-                <button class="mini-btn ${eModal.formKind === "openai_api" ? "primary-text" : ""}" data-ext-kind="openai_api" type="button" ${saving ? "disabled" : ""}>OpenAI API</button>
                 <button class="mini-btn ${eModal.formKind === "local_cli" ? "primary-text" : ""}" data-ext-kind="local_cli" type="button" ${saving ? "disabled" : ""}>${tHtml("本地 CLI")}</button>
               </div>
             </div>
@@ -13769,11 +13734,8 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       }
     }
     const quickCmds: Array<{ label: string; tag: string; action: string }> = [
-      { label: state.cloudAccount?.loggedIn ? t("管理叠号账号与设备") : t("登录 / 注册叠号账号"), tag: t("账号"), action: "open-account" },
       { label: t("打开外观与毛玻璃设置"), tag: t("设置"), action: "open-appearance" },
       { label: t("切换浅色 / 深色主题"), tag: t("主题"), action: "cycle-theme" },
-      { label: t("加入 AI 交流群"), tag: t("社区"), action: "open-community" },
-      { label: t("Token 赞助支持"), tag: t("赞赏"), action: "open-sponsor" },
     ];
     for (const qc of quickCmds) {
       if (!q || qc.label.toLowerCase().includes(q)) {
@@ -13830,7 +13792,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             <div class="account-modal-head">
               ${renderAppLogoSvg("account-modal-logo")}
               <div class="account-modal-head-meta">
-                <div class="modal-title">${tHtml(isReg ? "注册叠号账号" : "登录叠号账号")}</div>
+                <div class="modal-title">${tHtml(isReg ? "注册MUSE多线程账号" : "登录MUSE多线程账号")}</div>
                 <div class="modal-desc">${tHtml(shouldShowProAccountUi(state) ? "四端通用账号，用于多端云同步、远程控制与 Pro 会员权益漫游" : "四端通用账号，用于多端云同步、远程控制与登录设备管理")}</div>
               </div>
             </div>
@@ -14664,7 +14626,7 @@ function renderMobileMessagesTab(state: ManagerSnapshot): string {
 
   return `
     <div class="mobile-im-header wx-mob-header">
-      <div class="mobile-im-title">${tHtml("叠号")}</div>
+      <div class="mobile-im-title">${tHtml("MUSE多线程")}</div>
       <div class="mobile-im-header-actions">
         <button id="mobile-chat-sort-toggle-btn" class="ghost-icon-btn mobile-sort-btn ${desktopChatSortMode === "recent" ? "active" : ""}" data-chat-sort-toggle="1" type="button" title="${desktopChatSortMode === "recent" ? tHtml("当前：新消息置前（点击切回固定顺序）") : tHtml("当前：固定顺序，可拖动排序（点击切为新消息置前）")}" aria-label="${tHtml("消息列表排序")}">${ICON_SORT}<span>${desktopChatSortMode === "recent" ? tHtml("最近") : tHtml("固定")}</span></button>
         <button id="mobile-quick-menu-btn" class="ghost-icon-btn mobile-plus-btn" type="button" title="${tHtml("快捷菜单")}" aria-label="${tHtml("快捷菜单")}">${ICON_PLUS}</button>
@@ -14921,18 +14883,18 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
           const expLabel = formatAccountExpiryLabel(expMs);
           if (!loggedIn) {
             return `
-              <button id="open-account-btn" class="me-profile-card is-clickable" type="button">
+              <button class="me-profile-card" type="button" disabled>
                 ${renderAppLogoSvg("me-profile-logo")}
                 <div class="me-profile-meta">
-                  <div class="me-profile-name">${tHtml("登录 / 注册叠号账号")}</div>
+                  <div class="me-profile-name">${tHtml("MUSE多线程 · 自用版")}</div>
                   <div class="me-profile-sub">${tHtml(showProUi ? "{0} 个账号 · {1} 个群聊 · 多端同步与会员权益" : "{0} 个账号 · {1} 个群聊 · 多端云同步与设备管理", state.accounts.length, state.groupChats.length)}</div>
                 </div>
-                <span class="me-login-cta">${tHtml("登录")}</span>
+                
               </button>
             `;
           }
           return `
-            <button id="open-account-btn" class="me-profile-card is-clickable" type="button">
+            <button class="me-profile-card" type="button" disabled>
               <div class="me-profile-avatar">${escapeHtml(initial)}</div>
               <div class="me-profile-meta">
                 <div class="me-profile-title-row">
@@ -15013,7 +14975,7 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
             })()}
             <span class="me-cell-arrow">›</span>
           </button>
-          <button id="open-brain-mobile-btn" class="me-cell" type="button">
+          <button id="open-brain-mobile-btn" class="me-cell" type="button" style="display:none">
             <span class="me-cell-icon">${ICON_BRAIN}</span>
             <span class="me-cell-main">
               <span class="me-cell-label">${tHtml("本机内置大脑")}</span>
@@ -15087,30 +15049,6 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
               <span class="me-cell-label">${tHtml("外观主题")}</span>
             </span>
             <span class="me-cell-val">${themeLabel(themeMode)}</span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="check-update-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_UPDATE}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("检查更新")}</span>
-            </span>
-            ${hasUpdate ? `<span class="me-update-badge">v${escapeHtml(updateState.result!.latestVersion)}</span>` : ""}
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="community-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_COMMUNITY}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("AI 交流群")}</span>
-              <span class="me-cell-sub">${tHtml("QQ 群 1138663613 · 微信群 · Telegram 群")}</span>
-            </span>
-            <span class="me-cell-arrow">›</span>
-          </button>
-          <button id="sponsor-btn" class="me-cell" type="button">
-            <span class="me-cell-icon">${ICON_SPONSOR}</span>
-            <span class="me-cell-main">
-              <span class="me-cell-label">${tHtml("Token 赞助")}</span>
-              <span class="me-cell-sub">${tHtml("微信支付 · 支付宝 · 币安支付")}</span>
-            </span>
             <span class="me-cell-arrow">›</span>
           </button>
         </div>
@@ -15922,7 +15860,7 @@ function renderExternalDirectStageCard(
     ? !remoteSt.allowed
       ? `<div class="wx-limit-banner warn">${tHtml("开源版与自建同步不支持跨设备远程控制电脑（仅支持同步账号、Cookie、代理池与聊天记录），请切换官方 Pro 同步服务后使用。")}</div>`
       : !remoteSt.online
-        ? `<div class="wx-limit-banner warn">${tHtml("目标电脑「{0}」当前离线，请保持电脑端叠号运行并连接官方实时同步。", escapeHtml(remoteSt.hostName))}</div>`
+        ? `<div class="wx-limit-banner warn">${tHtml("目标电脑「{0}」当前离线，请保持电脑端MUSE多线程运行并连接官方实时同步。", escapeHtml(remoteSt.hostName))}</div>`
         : !remoteSt.remoteControlEnabled
           ? `<div class="wx-limit-banner warn">${tHtml("目标电脑「{0}」未开启「允许远程控制」，请在电脑端 内置大脑 → 电脑控制 中勾选。", escapeHtml(remoteSt.hostName))}</div>`
           : ""
@@ -16528,7 +16466,7 @@ function renderRightStage(state: ManagerSnapshot, provider: ProviderInfo): strin
                 <div class="stage-logo-tile">${renderProviderLogo(provider)}</div>
               </div>
               <div class="placeholder-title">${tHtml("正在等待系统浏览器完成 Google 授权…")}</div>
-              <div class="placeholder-desc">${tHtml("请在默认浏览器中选择 Google 账号并确认返回「叠号」，授权完成后将自动接入原生协议单聊。")}</div>
+              <div class="placeholder-desc">${tHtml("请在默认浏览器中选择 Google 账号并确认返回「MUSE多线程」，授权完成后将自动接入原生协议单聊。")}</div>
               <div class="progress-track"><div class="progress-bar"></div></div>
               ${cueStageError ? `<div class="update-error-box" role="alert">${escapeHtml(tBackend(cueStageError))}</div>` : ""}
               <div class="cue-stage-actions">
@@ -16572,7 +16510,7 @@ function renderRightStage(state: ManagerSnapshot, provider: ProviderInfo): strin
               <div class="stage-logo-tile">${renderProviderLogo(provider)}</div>
             </div>
             <div class="placeholder-title">${tHtml("正在等待系统浏览器完成授权…")}</div>
-            <div class="placeholder-desc">${tHtml("请在默认浏览器中选择登录账号，授权完成后将自动同步会话并返回「叠号」。")}</div>
+            <div class="placeholder-desc">${tHtml("请在默认浏览器中选择登录账号，授权完成后将自动同步会话并返回「MUSE多线程」。")}</div>
             <div class="progress-track"><div class="progress-bar"></div></div>
             ${harkStageError ? `<div class="update-error-box" role="alert">${escapeHtml(tBackend(harkStageError))}</div>` : ""}
             <div class="cue-stage-actions">
@@ -16737,7 +16675,7 @@ async function openGroupKnowledgeModal(
   });
 }
 
-async function openBrainModal(initialTab: "model" | "computer" | "mcp" | "gateway" = "model"): Promise<void> {
+async function openBrainModal(initialTab: "model" | "computer" | "mcp" | "gateway" = "mcp"): Promise<void> {
   const cu = snapshot?.settings.computerUse;
   const lm = snapshot?.settings.localMcp;
   const gw = snapshot?.settings.localGateway;
@@ -16748,7 +16686,7 @@ async function openBrainModal(initialTab: "model" | "computer" | "mcp" | "gatewa
   const defaultBrainId = isDesktop ? BUILTIN_BRAIN_AGENT_ID : MOBILE_BRAIN_AGENT_ID;
   const targetModal: Extract<ModalMode, { kind: "brain" }> = {
     kind: "brain",
-    tab: !isDesktop || (!hasProExtensions() && initialTab === "gateway") ? "model" : initialTab,
+    tab: isDesktop ? "mcp" : "model",
     nameDraft: brain?.name ?? (isDesktop ? t("内置大脑") : t("本机内置大脑")),
     baseUrlDraft: brain?.baseUrl ?? "",
     apiKeyDraft: brain?.apiKey ?? "",
@@ -16828,7 +16766,7 @@ async function openExternalAgentsModal(editAgent?: ExternalAgentRecord): Promise
   const targetModal: Extract<ModalMode, { kind: "external-agents" }> = {
     kind: "external-agents",
     editingId: editAgent?.id ?? null,
-    formKind: editAgent?.kind ?? "openai_api",
+    formKind: editAgent?.kind ?? "local_cli",
     nameDraft: editAgent?.name ?? "",
     baseUrlDraft: editAgent?.baseUrl ?? "",
     apiKeyDraft: editAgent?.apiKey ?? "",
@@ -31132,7 +31070,7 @@ async function bootstrap(): Promise<void> {
       );
       if (inputEl) {
         const tpl = [
-          "请帮我设计一个叠号创意工作台工作流，并用以下格式输出 JSON：",
+          "请帮我设计一个MUSE多线程创意工作台工作流，并用以下格式输出 JSON：",
           "```diehao-workflow",
           '{"name":"工作流名称","nodes":[{"key":"n1","kind":"text","title":"脚本","prompt":"..."},{"key":"n2","kind":"ai_image","title":"出图","prompt":"...","candidate_count":2,"aspect_ratio":"9:16"},{"key":"n3","kind":"ai_video","title":"图生视频","prompt":"...","duration_secs":10,"aspect_ratio":"9:16"},{"key":"n4","kind":"export","title":"导出"}],"edges":[{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n3","to":"n4"}]}',
           "```",
@@ -31812,7 +31750,7 @@ function renderImChannelsSettingsCard(
           })
           .join("")}
       </div>`
-    : `<div class="modal-hint">${tHtml("暂未配置外部消息通道。接入后可在微信或 QQ 里直接给叠号群聊或单聊账号发指令并接收回复。")}</div>`;
+    : `<div class="modal-hint">${tHtml("暂未配置外部消息通道。接入后可在微信或 QQ 里直接给MUSE多线程群聊或单聊账号发指令并接收回复。")}</div>`;
 
   const ed = m.imEditing;
   const editorHtml = ed

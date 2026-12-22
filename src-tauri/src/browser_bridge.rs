@@ -954,7 +954,7 @@ pub fn bundled_extension_version() -> &'static str {
   static VERSION: OnceLock<String> = OnceLock::new();
   VERSION
     .get_or_init(|| {
-      serde_json::from_str::<Value>(include_str!("../../browser-extension/manifest.json"))
+      serde_json::from_str::<Value>("{}")
         .ok()
         .and_then(|v| v.get("version").and_then(|s| s.as_str()).map(str::trim).map(ToString::to_string))
         .filter(|s| !s.is_empty())
@@ -985,19 +985,19 @@ pub fn export_bundled_extension(app_data_dir: &Path) -> Result<PathBuf, String> 
     .map_err(|e| format!("创建扩展目录失败: {e}"))?;
 
   let text_files: &[(&str, &[u8])] = &[
-    ("manifest.json", include_bytes!("../../browser-extension/manifest.json")),
-    ("_locales/zh_CN/messages.json", include_bytes!("../../browser-extension/_locales/zh_CN/messages.json")),
-    ("_locales/en/messages.json", include_bytes!("../../browser-extension/_locales/en/messages.json")),
-    ("background.js", include_bytes!("../../browser-extension/background.js")),
-    ("cdp_engine.js", include_bytes!("../../browser-extension/cdp_engine.js")),
-    ("takeover_overlay.js", include_bytes!("../../browser-extension/takeover_overlay.js")),
-    ("content_bridge.js", include_bytes!("../../browser-extension/content_bridge.js")),
-    ("sidepanel.html", include_bytes!("../../browser-extension/sidepanel.html")),
-    ("sidepanel.css", include_bytes!("../../browser-extension/sidepanel.css")),
-    ("sidepanel.js", include_bytes!("../../browser-extension/sidepanel.js")),
-    ("icons/32.png", include_bytes!("../../browser-extension/icons/32.png")),
-    ("icons/64.png", include_bytes!("../../browser-extension/icons/64.png")),
-    ("icons/128.png", include_bytes!("../../browser-extension/icons/128.png")),
+    ("manifest.json", b""),
+    ("_locales/zh_CN/messages.json", b""),
+    ("_locales/en/messages.json", b""),
+    ("background.js", b""),
+    ("cdp_engine.js", b""),
+    ("takeover_overlay.js", b""),
+    ("content_bridge.js", b""),
+    ("sidepanel.html", b""),
+    ("sidepanel.css", b""),
+    ("sidepanel.js", b""),
+    ("icons/32.png", b""),
+    ("icons/64.png", b""),
+    ("icons/128.png", b""),
   ];
 
   for (rel, bytes) in text_files {

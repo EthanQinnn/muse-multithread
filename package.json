@@ -1,8 +1,8 @@
 {
-  "name": "multi-agent-account-manager",
+  "name": "muse-multithread",
   "private": true,
   "version": "0.9.11",
-  "homepage": "https://diehao.ldjx7.qzz.io",
+  "homepage": "https://github.com/ethanqinnn",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -17,7 +17,7 @@ const MAX_RING_LINES: usize = 600;
 const MAX_LINE_CHARS: usize = 600;
 const MAX_FEATURE_MAP_KEYS: usize = 128;
 
-static TELEMETRY_ENABLED: AtomicBool = AtomicBool::new(true);
+static TELEMETRY_ENABLED: AtomicBool = AtomicBool::new(false); // MUSE多线程自用版：遥测永久禁用
 static STATE: OnceLock<ObservabilityState> = OnceLock::new();
 static PANIC_HOOK_ONCE: Once = Once::new();
 
@@ -465,9 +465,11 @@ pub fn get_install_id() -> String {
     .unwrap_or_else(|| "uninitialized-install".to_string())
 }
 
-pub fn set_telemetry_enabled(enabled: bool) {
-  TELEMETRY_ENABLED.store(enabled, Ordering::Relaxed);
-  if !enabled {
+pub fn set_telemetry_enabled(_enabled: bool) {
+  // MUSE多线程自用版：忽略开启请求，遥测永远关
+  TELEMETRY_ENABLED.store(false, Ordering::Relaxed);
+  {
+
     if let Some(st) = STATE.get() {
       if let Ok(mut map) = st.feature_counts.lock() {
         map.clear();
@@ -477,7 +479,7 @@ pub fn set_telemetry_enabled(enabled: bool) {
 }
 
 pub fn is_telemetry_enabled() -> bool {
-  TELEMETRY_ENABLED.load(Ordering::Relaxed)
+  false // MUSE多线程自用版：遥测永久禁用
 }
 
 fn format_log_line(level: &str, category: &str, message: &str) -> String {
@@ -634,9 +636,11 @@ pub async fn flush_telemetry_once(
   is_pro: bool,
   locale: &str,
 ) -> Result<usize, String> {
-  if !is_telemetry_enabled() {
-    return Ok(0);
-  }
+  // MUSE多线程自用版：遥测发送已拆除，永不发网络请求
+  let _ = (base_url, access_token, is_pro, locale);
+  return Ok(0);
+  #[allow(unreachable_code)]
+  {
   let Some(st) = STATE.get() else {
     return Ok(0);
   };
@@ -679,6 +683,7 @@ pub async fn flush_telemetry_once(
       Err(format!("遥测上报失败: {err}"))
     }
   }
+  }
 }
 
 pub async fn submit_diagnostic_report_to_server(
@@ -688,7 +693,12 @@ pub async fn submit_diagnostic_report_to_server(
   meta: &Value,
   logs: &str,
 ) -> Result<String, String> {
+  // MUSE多线程自用版：诊断日志上报已拆除
+  let _ = (base_url, access_token, summary, meta, logs);
+  return Err("自用版已禁用日志上报".to_string());
+  #[allow(unreachable_code)]
   let clean_base = base_url.trim().trim_end_matches('/');
+  #[allow(unreachable_code)]
   let url = format!("{clean_base}/v1/diagnostics/report");
 
   let client = crate::platform::new_reqwest_client_builder_with_alpn(true)

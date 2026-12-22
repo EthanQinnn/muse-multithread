@@ -9,10 +9,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::{Mutex, OnceCell};
 use url::Url;
 
-const PRO_PUBLIC_KEY_B64: &str = match option_env!("DIEHAO_PRO_PUBLIC_KEY_B64") {
-  Some(v) => v,
-  None => "",
-};
+const PRO_PUBLIC_KEY_B64: &str = ""; // MUSE多线程自用版：Pro 已拆除
 
 const SPONSORS_SIGN_PREFIX: &str = "DHSPN1";
 

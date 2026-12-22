@@ -1016,6 +1016,8 @@ impl SessionManager {
     app: &AppHandle,
     mut next: crate::storage::ComputerUseSettings,
   ) -> Result<ManagerSnapshot, String> {
+    next.enabled = false; // MUSE多线程自用版：电脑控制永久关
+    next.allow_remote_control = false;
     next.max_steps = next.max_steps.clamp(0, 100);
     next.app_blocklist = next
       .app_blocklist

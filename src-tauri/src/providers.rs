@@ -225,7 +225,7 @@ pub fn builtin_provider_specs() -> Vec<ProviderSpec> {
         id: ProviderId::hark(),
         name: "Hark".to_string(),
         short_name: "Hark".to_string(),
-        enabled: true,
+        enabled: false, // MUSE多线程自用版：平台入口已斩
         status_text: "已启用".to_string(),
         entry_url: "https://app.hark.com/".to_string(),
         homepage_url: "https://hark.com/".to_string(),
@@ -260,7 +260,7 @@ pub fn builtin_provider_specs() -> Vec<ProviderSpec> {
         id: ProviderId::cue(),
         name: "Cue · Manus".to_string(),
         short_name: "Cue".to_string(),
-        enabled: true,
+        enabled: false, // MUSE多线程自用版：平台入口已斩
         status_text: "已启用".to_string(),
         entry_url: "https://cue.im/login?from=desktop&type=signIn&desktopAgents=1&redirectUrl=https%3A%2F%2Fcue.im%2Flogin-success%3FdesktopAgents%3D1%26agentsScheme%3Dcuedev".to_string(),
         homepage_url: "https://cue.im/".to_string(),
@@ -292,7 +292,7 @@ pub fn builtin_provider_specs() -> Vec<ProviderSpec> {
         id: ProviderId::xiaodou(),
         name: "小豆 · 豆包".to_string(),
         short_name: "小豆".to_string(),
-        enabled: true,
+        enabled: false, // MUSE多线程自用版：平台入口已斩
         status_text: "已启用".to_string(),
         entry_url: "https://www.doubao.com/".to_string(),
         homepage_url: "https://www.doubao.com/".to_string(),
@@ -363,7 +363,7 @@ pub fn builtin_provider_specs() -> Vec<ProviderSpec> {
         name: "Gemini · Google".to_string(),
         short_name: "Gemini".to_string(),
         enabled: true,
-        status_text: "暂未支持".to_string(),
+        status_text: "Cookie 导入".to_string(),
         entry_url: "https://gemini.google.com/app".to_string(),
         homepage_url: "https://gemini.google.com/app".to_string(),
         callback_origins: vec!["https://gemini.google.com".to_string()],

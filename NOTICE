@@ -1,0 +1,15 @@
+MUSE多线程（自用版）
+Copyright 2026 Ethan Qin (modifications)
+
+This product is a modified version of multi-agent-account-manager
+("叠号"), originally developed by ldjx7 and contributors, licensed
+under the Apache License, Version 2.0 (see LICENSE).
+
+Modifications by Ethan Qin, 2026: rebranding, feature removal,
+telemetry and upstream-service removal, Windows-only build.
+See CHANGES.md for details.
+
+This product includes sing-box (https://github.com/SagerNet/sing-box)
+as a separate sidecar binary, licensed under GPL-3.0. It is fetched
+at build time and invoked as an external process for the optional
+per-account proxy pool.
