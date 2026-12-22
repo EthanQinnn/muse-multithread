@@ -4673,7 +4673,7 @@ function syncSponsorSidebarRotation(itemCount: number, forceRestart = false): vo
 }
 
 function renderSponsorBannerStrip(mode: "desktop" | "mobile"): string {
-  void mode; return ""; // MUSE多线程自用版：赞助横幅已斩
+  void mode; if (true as boolean) return ""; // MUSE多线程自用版：赞助横幅已斩
   const items = getVisibleBannerSponsorsForMode(mode);
   if (items.length === 0) return "";
   if (sponsorBannerIndex >= items.length) sponsorBannerIndex = 0;
@@ -4850,7 +4850,7 @@ function renderSidebarSponsorCardHtml(
 }
 
 function renderDesktopSidebarSponsorZone(): string {
-  return ""; // MUSE多线程自用版：侧栏赞助已斩
+  if (true as boolean) return ""; // MUSE多线程自用版：侧栏赞助已斩
   const items = getVisibleSidebarSponsors();
   if (items.length === 0) return "";
   if (sponsorSidebarIndex >= items.length) sponsorSidebarIndex = 0;
@@ -5107,7 +5107,7 @@ function patchSponsorBannerStripInPlace(): void {
 }
 
 function renderMobileMineSponsorZone(): string {
-  return ""; // MUSE多线程自用版：赞助区已斩
+  if (true as boolean) return ""; // MUSE多线程自用版：赞助区已斩
   const items = getVisibleSidebarSponsors();
   if (items.length === 0) return "";
   const ids = items.map((it) => it.id).join(",");
@@ -5249,7 +5249,7 @@ let welfareRefreshSeq = 0;
 let welfareRefreshInFlight: Promise<void> | null = null;
 
 async function refreshWelfareData(force = false, silent = true): Promise<void> {
-  void force; void silent; return; // MUSE多线程自用版：福利/抽奖/赞助已斩，不发请求
+  void force; void silent; if (true as boolean) return; // MUSE多线程自用版：福利/抽奖/赞助已斩，不发请求
   if (welfareRefreshInFlight && !force) {
     return welfareRefreshInFlight;
   }
@@ -5408,7 +5408,7 @@ async function openWelfareModal(preferredTab?: "lottery" | "wins", force = false
 }
 
 function renderSponsorsTopbarChip(): string {
-  return ""; // MUSE多线程自用版
+  if (true as boolean) return ""; // MUSE多线程自用版
   const entry = getSponsorsEntryDisplay();
   if (!entry) return "";
   const badgeHtml = entry.badge
@@ -5418,7 +5418,7 @@ function renderSponsorsTopbarChip(): string {
 }
 
 function renderWelfareTopbarChip(): string {
-  return ""; // MUSE多线程自用版
+  if (true as boolean) return ""; // MUSE多线程自用版
   const entry = getWelfareEntryDisplay();
   if (!entry) return "";
   const badgeHtml = entry.badge
@@ -5428,7 +5428,7 @@ function renderWelfareTopbarChip(): string {
 }
 
 function renderMobileWelfareEntry(): string {
-  return ""; // MUSE多线程自用版
+  if (true as boolean) return ""; // MUSE多线程自用版
   const spEntry = getSponsorsEntryDisplay();
   const wfEntry = getWelfareEntryDisplay();
   const loggedIn = Boolean(snapshot?.cloudAccount?.loggedIn);
@@ -5596,7 +5596,7 @@ function renderSponsorCardsHtml(
 }
 
 function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): string {
-  void isOpen; void disabled; return ""; // MUSE多线程自用版：代理池赞助位已斩
+  void isOpen; void disabled; if (true as boolean) return ""; // MUSE多线程自用版：代理池赞助位已斩
   const items = getActiveProxyPoolSponsors();
   if (items.length === 0) return "";
   const hasCoupon = items.some((it) => Boolean(it.couponCode));
@@ -5609,7 +5609,7 @@ function renderProxyPoolIpSponsorControl(isOpen: boolean, disabled: boolean): st
 }
 
 function renderProxyPoolIpSponsorPanel(): string {
-  return ""; // MUSE多线程自用版
+  if (true as boolean) return ""; // MUSE多线程自用版
   const items = getActiveProxyPoolSponsors();
   if (items.length === 0) return "";
   return `
@@ -12656,6 +12656,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
         <div class="mcp-list-wrap">${gwPoolsListHtml}</div>
       </div>
     `;
+    void modelTabHtml; void computerTabHtml; void gatewayTabHtml; // MUSE多线程自用版：tab 已斩，HTML 休眠保留
 
     return `
       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
@@ -12672,7 +12673,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
               : ""
           }
           <div class="settings-tab-body" role="tabpanel">
-            ${activeTab === "computer" ? computerTabHtml : activeTab === "mcp" ? mcpTabHtml : activeTab === "gateway" ? gatewayTabHtml : modelTabHtml}
+            ${mcpTabHtml}
           </div>
           ${bModal.error ? `<div id="modal-error-box" class="update-error-box" role="alert">${escapeHtml(tBackend(bModal.error))}</div>` : ""}
           <div class="modal-footer brain-footer">
@@ -14862,6 +14863,7 @@ function renderMobileContactsTab(state: ManagerSnapshot): string {
 
 function renderMobileMeTab(state: ManagerSnapshot): string {
   const hasUpdate = Boolean(updateState.result?.hasUpdate);
+  void hasUpdate; // MUSE多线程自用版：检查更新入口已斩
   const supportsPool = supportsAccountProxy(state.platform);
   const poolCount = (state.proxyPools ?? []).length;
   const extCount = (state.externalAgents ?? []).length;
@@ -16676,6 +16678,7 @@ async function openGroupKnowledgeModal(
 }
 
 async function openBrainModal(initialTab: "model" | "computer" | "mcp" | "gateway" = "mcp"): Promise<void> {
+  void initialTab; // MUSE多线程自用版：固定 MCP tab
   const cu = snapshot?.settings.computerUse;
   const lm = snapshot?.settings.localMcp;
   const gw = snapshot?.settings.localGateway;
