@@ -3,6 +3,14 @@
 上游：ldjx7/multi-agent-account-manager v0.9.11（Apache-2.0）。
 本仓库为自用修改版，产品名「MUSE多线程」，只构建 Windows。
 
+## v0.9.12「八核十六线程」（2026-12-22）
+- 删除左侧栏 Instinct / Grok Bot 两个灰色占位入口（Grok 保留为
+  自定义站点预设，可用会员网页登录添加）。
+- Gemini 自动吸取 Cookie：浏览器开着时锁住数据库复制必失败，
+  改为非致命等待继续轮询，不再弹原始报错；正道是「手动粘贴
+  Cookie」（DevTools Network 里复制整段 cookie 请求头）。
+- 窗口标题带版本代号。
+
 ## 品牌
 - 应用名/窗口标题/托盘/安装包名改为「MUSE多线程」，
   bundle identifier 改为 `com.ethanqinnn.muse-multithread`，

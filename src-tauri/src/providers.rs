@@ -83,7 +83,7 @@ impl ProviderId {
   pub fn is_builtin(&self) -> bool {
     matches!(
       self.as_str(),
-      "muse" | "hark" | "cue" | "xiaodou" | "dot" | "gemini" | "instinct" | "grok"
+      "muse" | "hark" | "cue" | "xiaodou" | "dot" | "gemini"
     )
   }
 
@@ -210,16 +210,6 @@ pub fn builtin_provider_specs() -> Vec<ProviderSpec> {
         "idmsa.apple.com".to_string(),
       ],
     },
-    builtin_web_provider("instinct", "Instinct", "https://app.instinct.com/", &["instinct.com"]),
-    builtin_web_provider(
-      "grok",
-      "Grok Bot",
-      "https://x.com/i/chat",
-      &[
-        "x.com", "twitter.com", "grok.com", "x.ai", "cursor.com", "accounts.google.com",
-        "appleid.apple.com", "idmsa.apple.com", "github.com",
-      ],
-    ),
     ProviderSpec {
       info: ProviderInfo {
         id: ProviderId::hark(),

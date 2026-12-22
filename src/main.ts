@@ -1920,7 +1920,7 @@ const PROVIDER_LOGOS: Record<string, ProviderLogoSpec> = {
   gemini: { src: "/logos/gemini.svg", fullBleed: true },
 };
 
-const UNSUPPORTED_BUILTIN_PROVIDER_IDS = new Set(["grok", "instinct"]); // MUSE多线程自用版：放开 Gemini Cookie 入口
+const UNSUPPORTED_BUILTIN_PROVIDER_IDS = new Set<string>(); // MUSE多线程自用版：Instinct/Grok 占位入口已删，Gemini Cookie 入口放开
 
 function isUnsupportedProvider(provider?: ProviderInfo | null): boolean {
   if (!provider) return false;
@@ -2366,7 +2366,7 @@ let nativeLanguageUpdate = Promise.resolve();
 
 function syncNativeLanguage(): Promise<void> {
   const language = getLanguage();
-  document.title = t("MUSE多线程");
+  document.title = t("MUSE多线程 · 八核十六线程");
   nativeLanguageUpdate = nativeLanguageUpdate
     .then(() => invoke<void>("set_app_language", { language }))
     .catch(() => {});

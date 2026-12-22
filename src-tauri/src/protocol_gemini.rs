@@ -1416,7 +1416,7 @@ pub mod desktop_browser_login {
       .and_then(|s| s.to_str())
       .unwrap_or("db.sqlite");
     let dst = dir.join(file_name);
-    std::fs::copy(src, &dst).map_err(|e| format!("复制浏览器数据库失败: {e}"))?;
+    std::fs::copy(src, &dst).map_err(|e| format!("复制浏览器数据库失败（浏览器开着时锁住 Cookie 数据库，属正常现象，请改用下方「手动粘贴 Cookie」）: {e}"))?;
     for suffix in ["-wal", "-shm"] {
       let mut sidecar_os = src.as_os_str().to_os_string();
       sidecar_os.push(suffix);
@@ -2665,8 +2665,13 @@ pub mod desktop_browser_login {
             Ok(Some(captured)) => return Ok(Some(captured)),
             Ok(None) => {}
             Err(err) => {
-              last_fatal_err = Some(err);
-              self.profiles[idx].matched = false;
+              // MUSE多线程自用版：浏览器开着时锁住 Cookie 数据库复制必失败，
+              // 这不是致命错误——保持等待继续轮询（关浏览器后能吸到），
+              // 界面同时给出「手动粘贴 Cookie」入口，不再弹原始报错。
+              if !err.contains("复制浏览器数据库失败") {
+                last_fatal_err = Some(err);
+                self.profiles[idx].matched = false;
+              }
             }
           }
         }
