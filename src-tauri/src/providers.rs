@@ -83,7 +83,7 @@ impl ProviderId {
   pub fn is_builtin(&self) -> bool {
     matches!(
       self.as_str(),
-      "muse" | "hark" | "cue" | "xiaodou" | "dot" | "gemini"
+      "muse" | "hark" | "cue" | "xiaodou" | "dot" | "gemini" | "grok"
     )
   }
 
@@ -210,6 +210,16 @@ pub fn builtin_provider_specs() -> Vec<ProviderSpec> {
         "idmsa.apple.com".to_string(),
       ],
     },
+    // MUSE多线程自用版：Grok Bot 入口保留并放开（网页登录），Instinct 已删
+    builtin_web_provider(
+      "grok",
+      "Grok Bot",
+      "https://x.com/i/chat",
+      &[
+        "x.com", "twitter.com", "grok.com", "x.ai", "cursor.com", "accounts.google.com",
+        "appleid.apple.com", "idmsa.apple.com", "github.com",
+      ],
+    ),
     ProviderSpec {
       info: ProviderInfo {
         id: ProviderId::hark(),

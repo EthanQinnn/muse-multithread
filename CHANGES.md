@@ -4,8 +4,8 @@
 本仓库为自用修改版，产品名「MUSE多线程」，只构建 Windows。
 
 ## v0.9.12「八核十六线程」（2026-12-22）
-- 删除左侧栏 Instinct / Grok Bot 两个灰色占位入口（Grok 保留为
-  自定义站点预设，可用会员网页登录添加）。
+- 删除左侧栏 Instinct 灰色占位入口；Grok Bot 入口保留并放开
+  （原作者标「暂未支持」，现可点，网页登录 x.com/i/chat）。
 - Gemini 自动吸取 Cookie：浏览器开着时锁住数据库复制必失败，
   改为非致命等待继续轮询，不再弹原始报错；正道是「手动粘贴
   Cookie」（DevTools Network 里复制整段 cookie 请求头）。
