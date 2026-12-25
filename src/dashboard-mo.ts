@@ -43,9 +43,11 @@ function collect(): DashAccount[] {
       if (tm) pct = Math.max(0, Math.min(100, parseInt(tm[1], 10)));
     }
     const img = row.querySelector<HTMLImageElement>(".wx-avatar-img");
+    const override = localStorage.getItem(`mo_avatar_${key}`) || "";
+    if (override && img && img.src !== override) img.src = override;
     const avatarText = row.querySelector(".wx-chat-avatar span")?.textContent?.trim() || name.slice(0, 1);
     const warn = row.classList.contains("is-limited") || (pct !== null && pct >= 85);
-    out.push({ key, name, brand, preview, quotaText, resetText, pct, avatarImg: img?.src ?? "", avatarText, warn, row });
+    out.push({ key, name, brand, preview, quotaText, resetText, pct, avatarImg: override || img?.src || "", avatarText, warn, row });
   }
   return out;
 }
@@ -100,7 +102,7 @@ function render(): void {
           ${a.preview ? `<div>${esc(a.preview.slice(0, 42))}</div>` : ""}
         </div>
       </div>
-      <span class="mo-enter">进入对话</span>
+      <span class="mo-enter">进入对话</span> <span class="mo-enter mo-set-avatar" data-mo-avatar="${i}">换头像</span>
     </div>`).join("");
   overlay.innerHTML = `
     <div class="mo-dash-head">
@@ -109,6 +111,29 @@ function render(): void {
     </div>
     ${accs.length ? `<div class="mo-dash-grid">${cards}</div>` : `<div class="mo-dash-empty">账号列表还没加载出来，稍等几秒点左下角「指挥舱」再打开。</div>`}`;
   overlay.querySelector(".mo-dash-close")?.addEventListener("click", close);
+  overlay.querySelectorAll<HTMLElement>("[data-mo-avatar]").forEach((btnEl) => {
+    btnEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const idx = Number(btnEl.dataset.moAvatar ?? -1);
+      const target = collect()[idx];
+      if (!target) return;
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/*";
+      input.onchange = () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try { localStorage.setItem(`mo_avatar_${target.key}`, String(reader.result)); } catch { /* 图片太大存不下 */ }
+          lastSig = "";
+          render();
+        };
+        reader.readAsDataURL(file);
+      };
+      input.click();
+    });
+  });
   overlay.querySelectorAll<HTMLElement>(".mo-card").forEach((card) => {
     card.addEventListener("click", () => {
       const idx = Number(card.dataset.moIdx ?? -1);
