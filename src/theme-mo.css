@@ -207,3 +207,35 @@ body,
   font-size: 13px; font-weight: 600;
 }
 .mo-dash-empty { color: #93a9c6; font-size: 15px; padding: 40px 0; }
+
+/* 文字色补齐：上游大量硬编码深色字，逐类覆盖 */
+.wx-chat-name, .wx-contact-name, .wx-stage-title, .wx-hdr-title,
+.desktop-shell h1, .desktop-shell h2, .desktop-shell h3 {
+  color: #eef4ff !important;
+}
+.wx-chat-preview, .wx-chat-time, .wx-quota-text, .wx-quota-reset,
+.wx-brand-tag, .wx-group-pill {
+  color: #93a9c6 !important;
+}
+.wx-chat-row .wx-brand-tag {
+  background: rgba(56, 189, 248, 0.12) !important;
+  border-color: rgba(56, 189, 248, 0.3) !important;
+}
+.desktop-shell button, .wx-rail-btn, .wx-hdr-btn, .wx-drawer-btn,
+.wx-pill-btn, .wx-batch-btn, .rail-btn, .rail-util-btn {
+  color: #c4d5ec !important;
+}
+.desktop-shell input, .desktop-shell textarea, .desktop-shell select {
+  background: rgba(13, 20, 38, 0.65) !important;
+  color: #eef4ff !important;
+  border-color: rgba(148, 184, 255, 0.25) !important;
+}
+.desktop-shell input::placeholder, .desktop-shell textarea::placeholder {
+  color: #7286a3 !important;
+}
+.modal-card, .wx-drawer-card, .stage-card {
+  background: rgba(16, 23, 42, 0.92) !important;
+  color: #eef4ff !important;
+  border: 1px solid rgba(148, 184, 255, 0.2) !important;
+  backdrop-filter: blur(18px);
+}
