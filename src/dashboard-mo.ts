@@ -43,8 +43,13 @@ function collect(): DashAccount[] {
       if (tm) pct = Math.max(0, Math.min(100, parseInt(tm[1], 10)));
     }
     const img = row.querySelector<HTMLImageElement>(".wx-avatar-img");
-    const override = localStorage.getItem(`mo_avatar_${key}`) || "";
-    if (override && img && img.src !== override) img.src = override;
+    // 头像自愈：Muse 自定义头像是 data:image，点进会话恢复时自动缓存；
+    // 后台刷新覆盖成默认头像后，用缓存顶回去。手动换的头像优先级最高。
+    if (img && img.src.startsWith("data:image/")) {
+      try { localStorage.setItem(`mo_avatar_cache_${key}`, img.src); } catch { /* 存不下就算了 */ }
+    }
+    const override = localStorage.getItem(`mo_avatar_${key}`) || localStorage.getItem(`mo_avatar_cache_${key}`) || "";
+    if (override && img && img.src !== override && !img.src.startsWith("data:image/")) img.src = override;
     const avatarText = row.querySelector(".wx-chat-avatar span")?.textContent?.trim() || name.slice(0, 1);
     const warn = row.classList.contains("is-limited") || (pct !== null && pct >= 85);
     out.push({ key, name, brand, preview, quotaText, resetText, pct, avatarImg: override || img?.src || "", avatarText, warn, row });
@@ -179,6 +184,8 @@ export function initMoDashboard(): void {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && overlay && !overlay.hidden) close();
   });
+
+  window.setInterval(() => { collect(); }, 5000);
 
   // 启动自动打开一次（等账号列表渲染出来）；localStorage 设 mo_dash_home=off 可关
   if (localStorage.getItem("mo_dash_home") !== "off") {
