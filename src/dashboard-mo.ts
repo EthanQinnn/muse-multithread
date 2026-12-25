@@ -78,6 +78,7 @@ function ring(pct: number | null, warn: boolean): string {
 
 let overlay: HTMLElement | null = null;
 let refreshTimer: number | null = null;
+let modalGuard = 0;
 let lastSig = "";
 
 function render(): void {
@@ -152,8 +153,15 @@ function render(): void {
 
 function open(): void {
   if (!overlay) return;
-  // 原生会话 webview 压在网页层之上，必须先藏起来（与上游弹窗同一机制）
+  // 原生会话 webview 压在网页层之上，必须藏起来。上游前端会把
+  // set_modal_active 覆盖回 false，所以开着期间持续压住。
   void invoke<void>("set_modal_active", { active: true }).catch(() => {});
+  if (modalGuard) window.clearInterval(modalGuard);
+  modalGuard = window.setInterval(() => {
+    if (overlay && !overlay.hidden) {
+      void invoke<void>("set_modal_active", { active: true }).catch(() => {});
+    }
+  }, 250);
   lastSig = "";
   render();
   overlay.hidden = false;
@@ -164,6 +172,7 @@ function open(): void {
 function close(): void {
   if (!overlay) return;
   overlay.hidden = true;
+  if (modalGuard) { window.clearInterval(modalGuard); modalGuard = 0; }
   void invoke<void>("set_modal_active", { active: false }).catch(() => {});
   if (refreshTimer !== null) {
     window.clearInterval(refreshTimer);
