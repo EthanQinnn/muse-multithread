@@ -181,7 +181,7 @@ export function initMoDashboard(): void {
   const btn = document.createElement("button");
   btn.id = "mo-dash-btn";
   btn.type = "button";
-  btn.textContent = "◈ 指挥舱";
+  btn.innerHTML = "◈<br>指挥舱";
   btn.addEventListener("click", () => (overlay && !overlay.hidden ? close() : open()));
   document.body.appendChild(btn);
 
