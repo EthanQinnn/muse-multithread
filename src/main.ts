@@ -412,27 +412,7 @@ function buildPoolNodeOptions(pool: ProxyPool): Array<{ id: string; label: strin
   ];
 }
 
-const DYNAMIC_PROXY_TEMPLATE_RE =
-  /\{(?:rand|session|account|short_uuid|alias|provider)\}|%7b(?:rand|session|account|short_uuid|alias|provider)%7d/i;
-
-function isDynamicIpExemptProxy(raw: string | null | undefined): boolean {
-  return Boolean(raw && DYNAMIC_PROXY_TEMPLATE_RE.test(raw));
-}
-
-function normalizeStaticProxyKey(raw: string): string {
-  const clean = raw.trim().replace(/\/+$/, "").toLowerCase();
-  return clean;
-}
-
 type SameIpRiskLevel = "none" | "warn" | "high" | "critical";
-
-interface SameIpRiskInfo {
-  count: number;
-  level: SameIpRiskLevel;
-  groupKind: "system" | "pool" | "url";
-  peers: string[];
-  tooltip: string;
-}
 
 function classifySameIpRiskLevel(count: number): SameIpRiskLevel {
   if (count >= 8) return "critical";
@@ -441,73 +421,6 @@ function classifySameIpRiskLevel(count: number): SameIpRiskLevel {
   return "none";
 }
 
-function computeSameIpRiskMap(snapshot: ManagerSnapshot): Map<string, SameIpRiskInfo> {
-  const poolMap = new Map((snapshot.proxyPools ?? []).map((p) => [p.id, p]));
-  const groups = new Map<
-    string,
-    { kind: "system" | "pool" | "url"; members: Array<{ key: string; alias: string }> }
-  >();
-  for (const acc of snapshot.accounts) {
-    let groupKey: string | null = null;
-    let kind: "system" | "pool" | "url" = "system";
-    if (acc.proxyPoolId) {
-      const pool = poolMap.get(acc.proxyPoolId);
-      if (!pool) continue;
-      if (pool.dynamicRotating) continue;
-      const nodeId = (acc.proxyPoolNodeId ?? "").trim();
-      if (nodeId.startsWith("manual:")) {
-        const raw = nodeId.slice("manual:".length);
-        if (isDynamicIpExemptProxy(raw)) continue;
-        groupKey = `${acc.providerId}::pool:${pool.id}:node:${nodeId}`;
-      } else if (nodeId) {
-        groupKey = `${acc.providerId}::pool:${pool.id}:node:${nodeId}`;
-      } else {
-        if (pool.proxies.length > 0 && pool.proxies.every((p) => isDynamicIpExemptProxy(p))) {
-          continue;
-        }
-        groupKey = `${acc.providerId}::pool:${pool.id}:auto`;
-      }
-      kind = "pool";
-    } else if (acc.proxyUrl && acc.proxyUrl.trim()) {
-      if (isDynamicIpExemptProxy(acc.proxyUrl)) continue;
-      groupKey = `${acc.providerId}::url:${normalizeStaticProxyKey(acc.proxyUrl)}`;
-      kind = "url";
-    } else {
-      groupKey = `${acc.providerId}::system`;
-      kind = "system";
-    }
-    const existing = groups.get(groupKey) ?? { kind, members: [] };
-    existing.members.push({
-      key: proxyHealthKey(acc.providerId, acc.uuid),
-      alias: localizeAccountAlias(acc.alias),
-    });
-    groups.set(groupKey, existing);
-  }
-  const result = new Map<string, SameIpRiskInfo>();
-  for (const g of groups.values()) {
-    const count = g.members.length;
-    const level = classifySameIpRiskLevel(count);
-    if (level === "none") continue;
-    for (const m of g.members) {
-      const peers = g.members.filter((x) => x.key !== m.key).map((x) => x.alias);
-      const peerText = peers.slice(0, 6).join("、") + (peers.length > 6 ? ` 等` : "");
-      const kindText =
-        g.kind === "system"
-          ? t("共用系统网络/系统代理")
-          : g.kind === "pool"
-            ? t("共用同一代理池节点")
-            : t("共用同一静态代理");
-      result.set(m.key, {
-        count,
-        level,
-        groupKind: g.kind,
-        peers,
-        tooltip: t("{0}（共 {1} 号）：{2}，建议分流降低关联风险", kindText, count, peerText),
-      });
-    }
-  }
-  return result;
-}
 
 function parseAccountPageErrorDisplay(raw: string | null): { isProxyError: boolean; text: string } {
   if (!raw) return { isProxyError: false, text: "" };
@@ -7700,35 +7613,7 @@ function renderDesktopChatsTab(state: ManagerSnapshot, query: string): string {
   }
   }
 
-  const ipRiskMap = computeSameIpRiskMap(state);
-  let highestBannerRisk: SameIpRiskLevel = "none";
-  let highestBannerCount = 0;
-  let bannerSystemRisk = false;
-  for (const acc of state.accounts) {
-    if (effectiveFilter !== "all" && effectiveFilter !== acc.providerId) continue;
-    const risk = ipRiskMap.get(proxyHealthKey(acc.providerId, acc.uuid));
-    if (!risk) continue;
-    const rank = risk.level === "critical" ? 3 : risk.level === "high" ? 2 : 1;
-    const curRank =
-      highestBannerRisk === "critical" ? 3 : highestBannerRisk === "high" ? 2 : highestBannerRisk === "warn" ? 1 : 0;
-    if (rank > curRank || (rank === curRank && risk.count > highestBannerCount)) {
-      highestBannerRisk = risk.level;
-      highestBannerCount = risk.count;
-      bannerSystemRisk = risk.groupKind === "system";
-    }
-  }
-  const ipRiskBannerHtml =
-    highestBannerRisk !== "none"
-      ? `<button class="ip-risk-banner is-${highestBannerRisk}" data-desktop-quick-action="proxy-pool" type="button" title="${tHtml("点击打开代理池分配独立节点")}">
-          <span>${tHtml(
-            bannerSystemRisk
-              ? "检测到 {0} 个账号共用系统网络，建议分配独立节点"
-              : "检测到 {0} 个账号共用同一 IP，建议分流",
-            highestBannerCount
-          )}</span>
-          <span class="ip-risk-banner-act">${tHtml("去分流")}</span>
-        </button>`
-      : "";
+  const ipRiskBannerHtml = ""; // 八核十六线程自用版：同IP分流横幅已删（作者卖代理引导，Mo 不分流）
 
   for (const acc of state.accounts) {
     if (effectiveFilter !== "all" && effectiveFilter !== acc.providerId) continue;
@@ -7739,7 +7624,6 @@ function renderDesktopChatsTab(state: ManagerSnapshot, query: string): string {
     const lastDirect = directChat?.messages[directChat.messages.length - 1];
     const pageErrorRaw = findAccountPageError(state, acc);
     const pageErrInfo = parseAccountPageErrorDisplay(pageErrorRaw);
-    const ipRisk = ipRiskMap.get(proxyHealthKey(acc.providerId, acc.uuid));
     const quotaState = resolveQuotaState(acc);
     if (
       q &&
@@ -7775,9 +7659,7 @@ function renderDesktopChatsTab(state: ManagerSnapshot, query: string): string {
     } else if (sidebarQuota) {
       preview = lightweight ? t("点击开始对话") : t("点击打开会话");
     }
-    const ipRiskBadgeHtml = ipRisk
-      ? `<span class="ip-risk-badge is-${ipRisk.level}" title="${escapeHtml(ipRisk.tooltip)}">${tHtml("{0}号同IP", ipRisk.count)}</span>`
-      : "";
+    const ipRiskBadgeHtml = ""; // 八核十六线程自用版：同IP徽章已删
     const proxyWarnBadgeHtml = pageErrInfo.isProxyError
       ? `<span class="auth-status-badge proxy-warn" title="${escapeHtml(tBackend(pageErrInfo.text))}">${tHtml("代理异常")}</span>`
       : "";
@@ -16395,7 +16277,6 @@ function renderAccountRowHtml(
   const pageErrInfo = parseAccountPageErrorDisplay(pageErrorRaw);
   const pageError = pageErrInfo.text || null;
   const hasPageError = Boolean(pageError);
-  const ipRisk = computeSameIpRiskMap(state).get(proxyHealthKey(acc.providerId, acc.uuid));
   const hasDetail = !isLoggedOut && !hasPageError && Boolean(acc.quotaDetail);
   const cookieInfo = isLoggedOut || hasPageError ? null : formatCookieExpiry(acc);
 
@@ -16450,9 +16331,7 @@ function renderAccountRowHtml(
         : alertStatus !== "normal"
           ? `<span class="quota-warning-badge ${alertStatus}">${alertLabel}</span>`
           : "";
-  const ipRiskBadgeHtml = ipRisk
-    ? `<span class="ip-risk-badge is-${ipRisk.level}" title="${escapeHtml(ipRisk.tooltip)}">${tHtml("{0}号同IP", ipRisk.count)}</span>`
-    : "";
+  const ipRiskBadgeHtml = ""; // 八核十六线程自用版：同IP徽章已删
 
   let compactSubHtml = "";
   if (switching && !hasDetail && !hasPageError) {
