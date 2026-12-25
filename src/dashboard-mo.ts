@@ -1,4 +1,5 @@
 // 八核十六线程自用指挥舱首页（Mo 混搭版）
+import { invoke } from "@tauri-apps/api/core";
 // 与上游隔离：独立模块，只读账号列表 DOM、点击时转发给原行，
 // 不碰上游状态逻辑。上游改版式时最多指挥舱不显示，不影响主功能。
 
@@ -151,6 +152,8 @@ function render(): void {
 
 function open(): void {
   if (!overlay) return;
+  // 原生会话 webview 压在网页层之上，必须先藏起来（与上游弹窗同一机制）
+  void invoke<void>("set_modal_active", { active: true }).catch(() => {});
   lastSig = "";
   render();
   overlay.hidden = false;
@@ -161,6 +164,7 @@ function open(): void {
 function close(): void {
   if (!overlay) return;
   overlay.hidden = true;
+  void invoke<void>("set_modal_active", { active: false }).catch(() => {});
   if (refreshTimer !== null) {
     window.clearInterval(refreshTimer);
     refreshTimer = null;
