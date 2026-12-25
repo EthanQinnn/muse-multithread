@@ -51,6 +51,8 @@ if (typeof window !== "undefined") {
   });
 }
 import "./styles.css";
+import "./theme-mo.css";
+import { initMoDashboard } from "./dashboard-mo";
 import {
   attachLiquidLens,
   animateModalMorphClose,
@@ -36500,3 +36502,4 @@ function bindImChannelEvents(): void {
   };
 
 void bootstrap();
+initMoDashboard(); // 八核十六线程自用指挥舱

@@ -1,7 +1,7 @@
 {
   "name": "muse-multithread",
   "private": true,
-  "version": "0.9.15",
+  "version": "0.9.16",
   "homepage": "https://github.com/ethanqinnn",
   "type": "module",
   "scripts": {
