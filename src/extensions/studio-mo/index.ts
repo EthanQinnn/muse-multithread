@@ -108,10 +108,10 @@ async function loadProjects(): Promise<void> {
     const raw = await invoke<string>("studio_mo_load_projects");
     if (!raw.trim()) return;
     const data = JSON.parse(raw) as { nodes?: StudioNode[]; edges?: StudioEdge[] };
-    if (Array.isArray(data.nodes) && data.nodes.length) {
+    if (Array.isArray(data.nodes)) {
       nodes = data.nodes.map((n) => ({ ...n, status: "idle", statusText: "" }));
       edges = Array.isArray(data.edges) ? data.edges : [];
-      selectedId = nodes[0].id;
+      selectedId = nodes[0]?.id ?? "";
       hostRerender?.();
     }
   } catch (err) {
@@ -167,7 +167,9 @@ async function runNode(node: StudioNode): Promise<boolean> {
   if (node.kind === "pick_image") {
     const cands = ups.flatMap((u) => u.media);
     node.media = cands;
-    if (!node.selectedPath && cands.length) node.selectedPath = cands[0].path;
+    if (!cands.some((m) => m.path === node.selectedPath) && cands.length) {
+      node.selectedPath = cands[0].path;
+    }
     node.status = cands.length ? "done" : "error";
     node.statusText = cands.length ? `共 ${cands.length} 张候选，点选一张` : "上游没有图片，先跑生图节点";
     return cands.length > 0;

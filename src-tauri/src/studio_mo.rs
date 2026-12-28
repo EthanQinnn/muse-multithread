@@ -110,6 +110,7 @@ async fn pick_candidates(
   mgr: &SessionManager,
   specified: Option<&str>,
   excluded: &HashSet<String>,
+  is_video: bool,
 ) -> Vec<(String, String)> {
   let snap = mgr.get_snapshot().await;
   let now = now_ms();
@@ -124,10 +125,14 @@ async fn pick_candidates(
         return false;
       }
       match specified {
-        Some(uuid) => acc.uuid == uuid,
-        None => !acc
-          .video_quota_cooldown_until_ms
-          .is_some_and(|until| until > now),
+        Some(uuid) => acc.uuid.eq_ignore_ascii_case(uuid),
+        None => {
+          acc.quota_percent != Some(0)
+            && (!is_video
+              || !acc
+                .video_quota_cooldown_until_ms
+                .is_some_and(|until| until > now))
+        }
       }
     })
     .collect();
@@ -149,12 +154,19 @@ pub async fn studio_mo_run_node(
   mgr: State<'_, Arc<SessionManager>>,
   request: StudioMoRunRequest,
 ) -> Result<StudioMoRunResult, String> {
+  if !matches!(request.node_kind.as_str(), "ai_write" | "ai_image" | "ai_video") {
+    return Err("不支持的节点类型".to_string());
+  }
+  if request.prompt.trim().is_empty() && request.attachment_paths.is_empty() {
+    return Err("提示词为空".to_string());
+  }
   let specified = request
     .account_uuid
     .as_deref()
     .map(str::trim)
     .filter(|s| !s.is_empty());
-  let max_attempts: u32 = if specified.is_some() { 1 } else { 3 };
+  let max_quota_attempts: u32 = if specified.is_some() { 1 } else { 3 };
+  let mut quota_attempts: u32 = 0;
   let mut excluded: HashSet<String> = HashSet::new();
   let mut last_error = String::new();
 
@@ -186,8 +198,11 @@ pub async fn studio_mo_run_node(
     600
   };
 
-  for attempt in 1..=max_attempts {
-    let candidates = pick_candidates(&mgr, specified, &excluded).await;
+  for attempt in 1..=12u32 {
+    if quota_attempts >= max_quota_attempts {
+      break;
+    }
+    let candidates = pick_candidates(&mgr, specified, &excluded, request.node_kind == "ai_video").await;
     let Some((uuid, alias)) = candidates.into_iter().next() else {
       return Err(if last_error.is_empty() {
         "没有可用的 Muse 账号（全部未登录或视频冷却中）".to_string()
@@ -235,21 +250,28 @@ pub async fn studio_mo_run_node(
       expected_media_kind: expected_media_kind.clone(),
     };
 
+    quota_attempts += 1;
     let outcome = send_studio_muse_request(params, None, |_sid, _node| async { Ok(()) }).await;
     match outcome {
       MuseStudioOutcome::Completed { text, media, .. } => {
-        if request.node_kind == "ai_video" && detect_muse_video_quota_exhausted(&text) {
-          mgr.mark_muse_video_quota_cooldown(&app, &uuid).await;
-          last_error = format!("账号 {alias} 视频额度撞限，已标记冷却并换号");
-          continue;
-        }
-        if expected_media_kind.is_some() && media.iter().all(|m| m.bytes.is_none()) {
-          if detect_muse_video_quota_exhausted(&text) {
+        let has_usable_media = media.iter().any(|m| {
+          m.bytes.as_ref().is_some_and(|b| !b.is_empty())
+            && expected_media_kind
+              .as_deref()
+              .is_none_or(|kind| m.kind == kind)
+        });
+        if expected_media_kind.is_some() && !has_usable_media {
+          if media.iter().any(|m| m.download_error.is_some()) {
+            return Err(format!(
+              "账号 {alias} 媒体已生成但下载失败，未换号重发避免重复扣额度"
+            ));
+          }
+          if request.node_kind == "ai_video" && detect_muse_video_quota_exhausted(&text) {
             mgr.mark_muse_video_quota_cooldown(&app, &uuid).await;
-            last_error = format!("账号 {alias} 额度撞限，已标记冷却并换号");
+            last_error = format!("账号 {alias} 视频额度撞限，已标记冷却并换号");
             continue;
           }
-          last_error = format!("账号 {alias} 未返回媒体文件，已换下一个");
+          last_error = format!("账号 {alias} 未返回可用媒体，已换下一个");
           continue;
         }
         // 产物落盘
@@ -286,7 +308,7 @@ pub async fn studio_mo_run_node(
           account_alias: alias,
           text,
           media: saved,
-          attempts: attempt,
+          attempts: quota_attempts,
         });
       }
       MuseStudioOutcome::NeedsAuth(msg) => {
