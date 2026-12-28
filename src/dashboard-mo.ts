@@ -9,6 +9,7 @@ interface DashAccount {
   brand: string;
   preview: string;
   quotaText: string;
+  extraText: string;
   resetText: string;
   pct: number | null;
   avatarImg: string;
@@ -33,10 +34,16 @@ function collect(): DashAccount[] {
     const brand = row.querySelector(".wx-brand-tag")?.textContent?.trim() || "";
     const preview = row.querySelector(".wx-chat-preview")?.textContent?.trim() || "";
     const quotaText = row.querySelector(".wx-quota-text-wide")?.textContent?.trim() || "";
+    const strip = row.querySelector<HTMLElement>(".wx-quota-strip");
+    const extraText = strip?.dataset.moExtraText?.trim() || "";
     const resetText = row.querySelector(".wx-quota-reset")?.textContent?.trim() || "";
     const bar = row.querySelector<HTMLElement>(".wx-quota-bar > i");
     let pct: number | null = null;
-    const w = bar?.style.width ?? "";
+    const weekRaw = strip?.dataset.moWeekPct ?? "";
+    if (weekRaw !== "" && Number.isFinite(Number(weekRaw))) {
+      pct = Math.max(0, Math.min(100, Math.round(Number(weekRaw))));
+    }
+    const w = pct === null ? (bar?.style.width ?? "") : "";
     const m = w.match(/([\d.]+)%/);
     if (m) pct = Math.max(0, Math.min(100, Math.round(parseFloat(m[1]))));
     if (pct === null) {
@@ -53,7 +60,7 @@ function collect(): DashAccount[] {
     if (override && img && img.src !== override && !img.src.startsWith("data:image/")) img.src = override;
     const avatarText = row.querySelector(".wx-chat-avatar span")?.textContent?.trim() || name.slice(0, 1);
     const warn = row.classList.contains("is-limited") || (pct !== null && pct >= 85);
-    out.push({ key, name, brand, preview, quotaText, resetText, pct, avatarImg: override || img?.src || "", avatarText, warn, row });
+    out.push({ key, name, brand, preview, quotaText, extraText, resetText, pct, avatarImg: override || img?.src || "", avatarText, warn, row });
   }
   return out;
 }
@@ -72,7 +79,7 @@ function ring(pct: number | null, warn: boolean): string {
       <circle cx="48" cy="48" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round"
         stroke-dasharray="${((c * p) / 100).toFixed(1)} ${c.toFixed(1)}"/>
     </svg>
-    <div class="mo-ring-num">${pct === null ? "—" : pct + "%"}<small>已用</small></div>
+    <div class="mo-ring-num">${pct === null ? "—" : pct + "%"}<small>周已用</small></div>
   </div>`;
 }
 
@@ -91,7 +98,7 @@ function render(): void {
   const avg = known.length ? Math.round(known.reduce((s, a) => s + (a.pct ?? 0), 0) / known.length) : null;
   const hot = accs.filter((a) => a.warn).length;
   const sub = accs.length
-    ? `${accs.length} 个账号${avg !== null ? ` · 平均已用 ${avg}%` : ""}${hot ? ` · ${hot} 个额度告急` : " · 额度都还行"}`
+    ? `${accs.length} 个账号${avg !== null ? ` · 周额度平均已用 ${avg}%` : ""}${hot ? ` · ${hot} 个额度告急` : " · 额度都还行"}`
     : "还没读到账号，等列表加载完再打开";
   const cards = accs.map((a, i) => `
     <div class="mo-card" data-mo-idx="${i}">
@@ -104,7 +111,8 @@ function render(): void {
       <div class="mo-card-mid">
         ${ring(a.pct, a.warn)}
         <div class="mo-lines">
-          <div class="${a.warn ? "hot" : "ok"}">${esc(a.quotaText || (a.pct !== null ? `已用 ${a.pct}%` : "额度未知"))}</div>
+          <div class="${a.warn ? "hot" : "ok"}">${a.pct !== null ? `周额度已用 ${a.pct}%` : esc(a.quotaText || "额度未知")}</div>
+          ${a.extraText ? `<div>${esc(a.extraText)}</div>` : ""}
           ${a.resetText ? `<div>重置 ${esc(a.resetText)}</div>` : ""}
           ${a.preview ? `<div>${esc(a.preview.slice(0, 42))}</div>` : ""}
         </div>

@@ -6,6 +6,8 @@ name: Build Windows installer
 on:
   push:
     tags: ["v*"]
+    branches: ["feature/ios-build"]
+    paths: ["src/**", "src-tauri/**", ".github/workflows/release.yml"]
   workflow_dispatch:
 
 permissions:

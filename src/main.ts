@@ -4348,6 +4348,9 @@ type SidebarQuotaTone = "normal" | "extra" | "low" | "limited";
 interface SidebarQuotaSummary {
   tone: SidebarQuotaTone;
   barPct: number | null;
+  // Mo 指挥舱口径：weekPct=周额度已用%，extraText=额外额度单独一行
+  weekPct: number | null;
+  extraText: string;
   wideText: string;
   narrowText: string;
   resetText: string;
@@ -4392,6 +4395,8 @@ function buildSidebarQuotaSummary(
     return {
       tone: "limited",
       barPct: 100,
+      weekPct: 100,
+      extraText: d ? formatShortExtraText(d, quotaState.extraDepleted) || "" : "",
       wideText: limitedLabel,
       narrowText: t("已限额"),
       resetText,
@@ -4421,6 +4426,8 @@ function buildSidebarQuotaSummary(
       return {
         tone,
         barPct: primaryPct,
+        weekPct: /周|weekly/i.test(d.extraLabel || "") ? secondaryPct : primaryPct,
+        extraText: "",
         wideText,
         narrowText,
         resetText,
@@ -4437,6 +4444,8 @@ function buildSidebarQuotaSummary(
       return {
         tone: "extra",
         barPct: extraPct ?? 100,
+        weekPct: typeof d.planUsedPercent === "number" ? Math.max(0, Math.min(100, d.planUsedPercent)) : 100,
+        extraText: shortExtra,
         wideText: shortExtra,
         narrowText: extraPct !== null ? t("额外 {0}%", extraPct) : t("用额外"),
         resetText: formatCompactSidebarReset(d.extraSubtext ?? d.planSubtext ?? null),
@@ -4459,6 +4468,8 @@ function buildSidebarQuotaSummary(
       return {
         tone,
         barPct: usedPct,
+        weekPct: usedPct,
+        extraText: hasUsableExtra ? formatShortExtraText(d, quotaState.extraDepleted) || "" : "",
         wideText,
         narrowText: `${usedPct}%`,
         resetText,
@@ -4474,6 +4485,8 @@ function buildSidebarQuotaSummary(
     return {
       tone,
       barPct: pct,
+      weekPct: pct,
+      extraText: formatShortExtraText(d, quotaState.extraDepleted) || "",
       wideText: parsedMain,
       narrowText: parsedMain,
       resetText,
@@ -4492,6 +4505,8 @@ function buildSidebarQuotaSummary(
   return {
     tone,
     barPct: usedBar,
+    weekPct: usedBar,
+    extraText: "",
     wideText: text,
     narrowText: usedBar !== null ? `${usedBar}%` : text,
     resetText: "",
@@ -4509,7 +4524,7 @@ function renderSidebarQuotaStrip(acc: AccountRecord, summary: SidebarQuotaSummar
     ? `<span class="wx-quota-reset">${escapeHtml(summary.resetText)}</span>`
     : "";
   return `
-    <div class="wx-quota-strip ${summary.tone}" data-quota-hover-provider="${escapeHtml(acc.providerId)}" data-quota-hover-uuid="${escapeHtml(acc.uuid)}">
+    <div class="wx-quota-strip ${summary.tone}" data-mo-week-pct="${summary.weekPct ?? ""}" data-mo-extra-text="${escapeHtml(summary.extraText)}" data-quota-hover-provider="${escapeHtml(acc.providerId)}" data-quota-hover-uuid="${escapeHtml(acc.uuid)}">
       ${barHtml}
       <span class="wx-quota-text wx-quota-text-wide">${escapeHtml(summary.wideText)}</span>
       <span class="wx-quota-text wx-quota-text-narrow">${escapeHtml(summary.narrowText)}</span>
