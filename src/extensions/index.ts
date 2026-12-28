@@ -1,4 +1,5 @@
 import type { ManagerSnapshot } from "../types";
+import { studioMoExtension } from "./studio-mo";
 
 export interface DesktopExtensionHost {
   rerender(): void;
@@ -104,7 +105,7 @@ const localModules = import.meta.glob<LocalExtensionModule>("./local/index.ts", 
   eager: true,
 });
 
-const loadedExtensions: DesktopExtension[] = [];
+const loadedExtensions: DesktopExtension[] = [studioMoExtension];
 for (const mod of Object.values(localModules)) {
   if (Array.isArray(mod.extensions)) {
     loadedExtensions.push(...mod.extensions);

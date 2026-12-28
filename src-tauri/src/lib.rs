@@ -27,6 +27,7 @@ mod session_manager;
 mod singbox_sidecar;
 mod site_adapters;
 mod storage;
+mod studio_mo;
 mod sync_bundle;
 mod updater;
 mod welfare;
@@ -4551,6 +4552,10 @@ pub fn run() {
       Ok(())
     })
     .invoke_handler(tauri::generate_handler![
+      studio_mo::studio_mo_run_node,
+      studio_mo::studio_mo_load_projects,
+      studio_mo::studio_mo_save_projects,
+      studio_mo::studio_mo_export_media,
       get_manager_state,
       mark_manager_ui_painted,
       select_provider,

@@ -3686,4 +3686,10 @@ impl SessionManager {
       )
     })
   }
+  /// 八核自用版画布：取账号有效代理（独立扩展 studio_mo 调用）。
+  pub(crate) async fn studio_mo_account_proxy(&self, uuid: &str) -> Option<Url> {
+    let locked = self.inner.lock().await;
+    let acc = locked.store.accounts.iter().find(|a| a.uuid == uuid)?;
+    Self::resolve_account_effective_proxy(&locked.store, acc).ok().flatten()
+  }
 }
