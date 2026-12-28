@@ -69,13 +69,13 @@ function ring(pct: number | null, warn: boolean): string {
   const r = 42;
   const c = 2 * Math.PI * r;
   const p = pct ?? 0;
-  const color = warn ? "#f87171" : "url(#moGrad)";
+  const color = warn ? "#dc2626" : "url(#moGrad)";
   return `<div class="mo-ring">
     <svg width="96" height="96" viewBox="0 0 96 96">
       <defs><linearGradient id="moGrad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#818cf8"/>
+        <stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#3b82f6"/>
       </linearGradient></defs>
-      <circle cx="48" cy="48" r="${r}" fill="none" stroke="rgba(148,184,255,.16)" stroke-width="9"/>
+      <circle cx="48" cy="48" r="${r}" fill="none" stroke="#e6ebf2" stroke-width="9"/>
       <circle cx="48" cy="48" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round"
         stroke-dasharray="${((c * p) / 100).toFixed(1)} ${c.toFixed(1)}"/>
     </svg>

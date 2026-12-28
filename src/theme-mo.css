@@ -1,99 +1,102 @@
-/* 八核十六线程自用主题层（Mo 混搭版：指挥舱首页 + 毛玻璃对话页）
+/* 八核十六线程自用主题层（Mo 白色定版：指挥舱大卡 + 工作台浅色）
    与上游隔离：不改 styles.css，本文件在它之后加载覆盖。
+   右边 Muse 网页是白底，壳改白色统一，不再跳戏。
    上游合并时只需保留 main.ts 里两行 import，本文件永不冲突。 */
 
 :root,
 :root[data-theme="dark"] {
-  color-scheme: dark;
-  --rail-bg: rgba(13, 17, 32, 0.72);
-  --rail-hover: rgba(56, 189, 248, 0.12);
-  --rail-active: rgba(56, 189, 248, 0.18);
-  --list-bg: rgba(15, 20, 36, 0.66);
-  --stage-bg: transparent;
-  --card-hover: rgba(56, 189, 248, 0.08);
-  --card-active: rgba(56, 189, 248, 0.14);
-  --card-active-border: rgba(56, 189, 248, 0.45);
-  --border: rgba(148, 184, 255, 0.14);
-  --border-strong: rgba(148, 184, 255, 0.28);
-  --text-main: #eef4ff;
-  --text-sub: #a9bcd8;
-  --text-muted: #7286a3;
-  --primary: #38bdf8;
-  --primary-hover: #0ea5e9;
-  --primary-soft: rgba(56, 189, 248, 0.16);
-  --online: #34d399;
-  --danger: #f87171;
-  --danger-hover: #ef4444;
-  --danger-soft: rgba(248, 113, 113, 0.14);
-  --warn-bg: rgba(245, 158, 11, 0.14);
-  --warn-border: rgba(245, 158, 11, 0.4);
-  --warn-text: #fcd34d;
-  --bg: transparent;
+  color-scheme: light;
+  --rail-bg: #f2f5fa;
+  --rail-hover: #e7ecf5;
+  --rail-active: #e3eeff;
+  --list-bg: #ffffff;
+  --stage-bg: #f7f9fc;
+  --card-hover: #f5f8fc;
+  --card-active: #eff6ff;
+  --card-active-border: #c7dfff;
+  --border: #e6ebf2;
+  --border-strong: #d0dae7;
+  --text-main: #111827;
+  --text-sub: #64748b;
+  --text-muted: #94a3b8;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: rgba(37, 99, 235, 0.1);
+  --online: #10b981;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --danger-soft: #fef2f2;
+  --warn-bg: #fffbeb;
+  --warn-border: #fde68a;
+  --warn-text: #92400e;
+  --bg: var(--stage-bg);
   --bg-soft: var(--rail-bg);
   --surface: var(--list-bg);
   --card-bg: var(--list-bg);
-  --panel-bg: rgba(15, 20, 36, 0.66);
+  --panel-bg: var(--stage-bg);
   --text: var(--text-main);
 }
 
 html,
 body,
 #app {
-  background:
-    radial-gradient(900px 560px at 88% -8%, rgba(56, 189, 248, 0.34), transparent 62%),
-    radial-gradient(760px 620px at -6% 108%, rgba(167, 139, 250, 0.3), transparent 62%),
-    radial-gradient(560px 420px at 52% 116%, rgba(52, 211, 153, 0.18), transparent 62%),
-    linear-gradient(150deg, #181240 0%, #0d1730 52%, #082038 100%) !important;
+  background: #f6f8fc !important;
 }
 
 .desktop-shell,
 .wx-desktop,
 .wx-workspace-body,
 .glass-split-stage {
-  background: transparent !important;
+  background: #ffffff !important;
 }
 
-.wx-rail,
-.wx-middle-col,
+.wx-rail {
+  background: #f2f5fa !important;
+  border-right: 1px solid #e6ebf2;
+}
+.wx-middle-col {
+  background: #ffffff !important;
+  border-right: 1px solid #e6ebf2;
+}
 .wx-stage-header {
-  background: rgba(13, 17, 32, 0.55) !important;
-  backdrop-filter: blur(18px) saturate(1.35);
-  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  background: #ffffff !important;
+  border-bottom: 1px solid #e6ebf2;
 }
 
 .wx-chat-row {
   border-radius: 14px !important;
   border: 1px solid transparent;
-  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  transition: background 0.16s ease, border-color 0.16s ease;
 }
 .wx-chat-row:hover {
-  background: rgba(56, 189, 248, 0.08) !important;
+  background: #f5f8fc !important;
 }
 .wx-chat-row.active {
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.1)) !important;
-  border-color: rgba(56, 189, 248, 0.4) !important;
-  box-shadow: 0 8px 24px rgba(2, 8, 23, 0.35);
+  background: #eff6ff !important;
+  border-color: #c7dfff !important;
+  box-shadow: none;
 }
 
 .wx-quota-bar {
   border-radius: 99px !important;
-  background: rgba(148, 184, 255, 0.16) !important;
+  background: #e6ebf2 !important;
   overflow: hidden;
 }
 .wx-quota-bar > i {
   border-radius: 99px !important;
-  background: linear-gradient(90deg, #38bdf8, #818cf8) !important;
+  background: linear-gradient(90deg, #2563eb, #3b82f6) !important;
 }
 .wx-quota-strip.warn .wx-quota-bar > i,
 .wx-quota-strip.low .wx-quota-bar > i {
-  background: linear-gradient(90deg, #f59e0b, #ef4444) !important;
+  background: linear-gradient(90deg, #f59e0b, #dc2626) !important;
 }
 
 .btn.primary,
 .wx-pill-btn.primary {
-  background: linear-gradient(135deg, #0ea5e9, #6366f1) !important;
+  background: #2563eb !important;
   border: none !important;
-  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+  color: #fff !important;
+  box-shadow: none;
 }
 
 .sponsor-banner-strip {
@@ -102,14 +105,14 @@ body,
 
 ::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 184, 255, 0.28);
+  background: #cbd5e1;
   border-radius: 99px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 ::-webkit-scrollbar-track { background: transparent; }
 
-/* ===== 指挥舱 ===== */
+/* ===== 指挥舱（白色版） ===== */
 #mo-dash-btn {
   position: fixed;
   left: 14px;
@@ -120,16 +123,15 @@ body,
   border-radius: 14px;
   text-align: center;
   line-height: 1.25;
-  border: 1px solid rgba(56, 189, 248, 0.5);
-  background: rgba(13, 20, 38, 0.82);
-  color: #bae6fd;
+  border: 1px solid #c7dfff;
+  background: #eff6ff;
+  color: #2563eb;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 10px 28px rgba(2, 8, 23, 0.45);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
 }
-#mo-dash-btn:hover { background: rgba(14, 40, 70, 0.92); }
+#mo-dash-btn:hover { background: #dbeafe; }
 
 #mo-dashboard {
   position: fixed;
@@ -137,29 +139,26 @@ body,
   z-index: 99991;
   overflow-y: auto;
   padding: 40px 48px 56px;
-  background:
-    radial-gradient(900px 560px at 88% -8%, rgba(56, 189, 248, 0.3), transparent 62%),
-    radial-gradient(760px 620px at -6% 108%, rgba(167, 139, 250, 0.26), transparent 62%),
-    linear-gradient(150deg, #141038 0%, #0c162e 52%, #07203a 100%);
-  color: #eef4ff;
+  background: #f6f8fc;
+  color: #111827;
   font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
 }
 #mo-dashboard[hidden] { display: none; }
 .mo-dash-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 26px; }
-.mo-dash-head h1 { font-size: 27px; margin: 0 0 6px; letter-spacing: 0.5px; }
-.mo-dash-sub { color: #93a9c6; font-size: 14px; }
+.mo-dash-head h1 { font-size: 27px; margin: 0 0 6px; letter-spacing: 0.5px; color: #111827; }
+.mo-dash-sub { color: #64748b; font-size: 14px; }
 .mo-dash-close {
   margin-left: auto;
   padding: 10px 20px;
   border-radius: 12px;
   border: none;
-  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  background: #2563eb;
   color: #fff;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(14, 165, 233, 0.35);
 }
+.mo-dash-close:hover { background: #1d4ed8; }
 .mo-dash-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
@@ -168,28 +167,27 @@ body,
 .mo-card {
   border-radius: 18px;
   padding: 22px;
-  background: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(148, 184, 255, 0.18);
-  backdrop-filter: blur(16px);
+  background: #ffffff;
+  border: 1px solid #e3e8f0;
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 .mo-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(56, 189, 248, 0.55);
-  background: rgba(255, 255, 255, 0.085);
+  border-color: #c7dfff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
 }
 .mo-card-top { display: flex; align-items: center; gap: 14px; }
 .mo-avatar {
   width: 52px; height: 52px; border-radius: 50%; flex: none;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
   color: #fff; font-size: 21px; font-weight: 700; overflow: hidden;
 }
 .mo-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.mo-name { font-size: 19px; font-weight: 700; }
-.mo-meta { color: #93a9c6; font-size: 12.5px; margin-top: 3px; }
-.mo-dot { margin-left: auto; width: 11px; height: 11px; border-radius: 50%; background: #34d399; flex: none; }
+.mo-name { font-size: 19px; font-weight: 700; color: #111827; }
+.mo-meta { color: #64748b; font-size: 12.5px; margin-top: 3px; }
+.mo-dot { margin-left: auto; width: 11px; height: 11px; border-radius: 50%; background: #10b981; flex: none; }
 .mo-dot.warn { background: #f59e0b; }
 .mo-card-mid { display: flex; align-items: center; gap: 22px; margin-top: 18px; }
 .mo-ring { position: relative; width: 96px; height: 96px; flex: none; }
@@ -197,48 +195,48 @@ body,
 .mo-ring-num {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-size: 20px; font-weight: 700;
+  font-size: 20px; font-weight: 700; color: #111827;
 }
-.mo-ring-num small { font-size: 11px; color: #93a9c6; font-weight: 400; }
-.mo-lines { font-size: 13.5px; line-height: 2; color: #c4d5ec; min-width: 0; }
-.mo-lines .hot { color: #fca5a5; font-weight: 700; }
-.mo-lines .ok { color: #6ee7b7; }
+.mo-ring-num small { font-size: 11px; color: #94a3b8; font-weight: 400; }
+.mo-lines { font-size: 13.5px; line-height: 2; color: #475569; min-width: 0; }
+.mo-lines .hot { color: #dc2626; font-weight: 700; }
+.mo-lines .ok { color: #2563eb; font-weight: 600; }
 .mo-enter {
   margin-top: 16px; display: inline-block;
   padding: 8px 18px; border-radius: 10px;
-  background: rgba(56, 189, 248, 0.16); color: #bae6fd;
+  background: #eff6ff; color: #2563eb;
   font-size: 13px; font-weight: 600;
 }
-.mo-dash-empty { color: #93a9c6; font-size: 15px; padding: 40px 0; }
+.mo-dash-empty { color: #64748b; font-size: 15px; padding: 40px 0; }
 
-/* 文字色补齐：上游大量硬编码深色字，逐类覆盖 */
+/* 文字色补齐：浅色底深色字 */
 .wx-chat-name, .wx-contact-name, .wx-stage-title, .wx-hdr-title,
 .desktop-shell h1, .desktop-shell h2, .desktop-shell h3 {
-  color: #eef4ff !important;
+  color: #111827 !important;
 }
 .wx-chat-preview, .wx-chat-time, .wx-quota-text, .wx-quota-reset,
 .wx-brand-tag, .wx-group-pill {
-  color: #93a9c6 !important;
+  color: #64748b !important;
 }
 .wx-chat-row .wx-brand-tag {
-  background: rgba(56, 189, 248, 0.12) !important;
-  border-color: rgba(56, 189, 248, 0.3) !important;
+  background: #eff6ff !important;
+  border-color: #c7dfff !important;
 }
 .desktop-shell button, .wx-rail-btn, .wx-hdr-btn, .wx-drawer-btn,
 .wx-pill-btn, .wx-batch-btn, .rail-btn, .rail-util-btn {
-  color: #c4d5ec !important;
+  color: #334155 !important;
 }
 .desktop-shell input, .desktop-shell textarea, .desktop-shell select {
-  background: rgba(13, 20, 38, 0.65) !important;
-  color: #eef4ff !important;
-  border-color: rgba(148, 184, 255, 0.25) !important;
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-color: #d0dae7 !important;
 }
 .desktop-shell input::placeholder, .desktop-shell textarea::placeholder {
-  color: #7286a3 !important;
+  color: #94a3b8 !important;
 }
 .modal-card, .wx-drawer-card, .stage-card {
-  background: rgba(16, 23, 42, 0.92) !important;
-  color: #eef4ff !important;
-  border: 1px solid rgba(148, 184, 255, 0.2) !important;
-  backdrop-filter: blur(18px);
+  background: #ffffff !important;
+  color: #111827 !important;
+  border: 1px solid #e3e8f0 !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
 }
