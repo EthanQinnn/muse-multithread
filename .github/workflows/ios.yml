@@ -15,7 +15,7 @@ on:
       - "src-tauri/**"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ios-build
@@ -78,3 +78,17 @@ jobs:
           name: muse-multithread-ios-unsigned-ipa
           path: src-tauri/target/ios/muse-multithread-ios-unsigned.ipa
           if-no-files-found: error
+
+      - name: Publish IPA to ios-artifact branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tmp="$(mktemp -d)"
+          cp src-tauri/target/ios/muse-multithread-ios-unsigned.ipa "$tmp/"
+          cd "$tmp"
+          git init -q -b ios-artifact
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add muse-multithread-ios-unsigned.ipa
+          git commit -q -m "iOS unsigned IPA from ${{ github.sha }}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" ios-artifact
