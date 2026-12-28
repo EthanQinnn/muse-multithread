@@ -171,9 +171,19 @@ IPA_PATH="$OUT_DIR/muse-multithread-ios-unsigned.ipa"
 rm -rf "$BUILD_DIR" "$PAYLOAD_DIR" "$IPA_PATH"
 mkdir -p "$BUILD_DIR" "$SYM_DIR" "$OBJ_DIR"
 
+# 工程名由 Tauri 按 package.json name 生成（muse-multithread），别写死上游名，动态查找
+XCODEPROJ="$(find "$ROOT_DIR/src-tauri/gen/apple" -maxdepth 1 -name '*.xcodeproj' -print -quit)"
+if [ -z "$XCODEPROJ" ]; then
+  echo "未找到生成的 .xcodeproj" >&2
+  ls -la "$ROOT_DIR/src-tauri/gen/apple" >&2
+  exit 1
+fi
+XCODE_TARGET="$(basename "$XCODEPROJ" .xcodeproj)_iOS"
+echo "Using Xcode project: $XCODEPROJ target: $XCODE_TARGET"
+
 SKIP_TAURI_XCODE_SCRIPT=1 xcodebuild \
-  -project "$ROOT_DIR/src-tauri/gen/apple/multi-agent-account-manager.xcodeproj" \
-  -target "multi-agent-account-manager_iOS" \
+  -project "$XCODEPROJ" \
+  -target "$XCODE_TARGET" \
   -configuration release \
   -sdk iphoneos \
   CONFIGURATION_BUILD_DIR="$BUILD_DIR" \
