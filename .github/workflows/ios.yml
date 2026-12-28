@@ -6,6 +6,13 @@ name: Build iOS unsigned IPA
 
 on:
   workflow_dispatch:
+  push:
+    branches: ["feature/ios-build"]
+    paths:
+      - ".github/workflows/ios.yml"
+      - "scripts/build-ios-ipa.sh"
+      - "src/**"
+      - "src-tauri/**"
 
 permissions:
   contents: read
