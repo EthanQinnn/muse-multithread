@@ -208,7 +208,13 @@ pub async fn studio_mo_run_node(
         continue;
       }
     };
-    let proxy_url = mgr.studio_mo_account_proxy(&uuid).await;
+    let proxy_url = match mgr.studio_mo_account_proxy(&uuid).await {
+      Ok(u) => u,
+      Err(err) => {
+        last_error = format!("账号 {alias} 代理不可用（{err}），已换下一个");
+        continue;
+      }
+    };
 
     let params = MuseStudioSendParams {
       account_uuid: uuid.clone(),
@@ -260,7 +266,12 @@ pub async fn studio_mo_run_node(
             .clone()
             .unwrap_or_else(|| mime_for_path(item.name.as_deref().unwrap_or("")));
           let ext = ext_for_mime(&mime, &item.kind);
-          let file_name = format!("{}-{}-{}.{}", request.node_kind, now_ms(), idx, ext);
+          let safe_kind = match request.node_kind.as_str() {
+            "ai_image" => "ai_image",
+            "ai_video" => "ai_video",
+            _ => "ai_write",
+          };
+          let file_name = format!("{}-{}-{}-{}.{}", safe_kind, now_ms(), uuid, idx, ext);
           let path = out_dir.join(&file_name);
           std::fs::write(&path, &bytes).map_err(|e| format!("产物落盘失败: {e}"))?;
           saved.push(StudioMoMedia {
@@ -303,7 +314,7 @@ pub async fn studio_mo_run_node(
 }
 
 #[tauri::command]
-pub fn studio_mo_load_projects(app: AppHandle) -> Result<String, String> {
+pub async fn studio_mo_load_projects(app: AppHandle) -> Result<String, String> {
   let path = studio_dir(&app)?.join("studio-projects.json");
   match std::fs::read_to_string(&path) {
     Ok(content) => Ok(content),
@@ -313,17 +324,21 @@ pub fn studio_mo_load_projects(app: AppHandle) -> Result<String, String> {
 }
 
 #[tauri::command]
-pub fn studio_mo_save_projects(app: AppHandle, content: String) -> Result<(), String> {
+pub async fn studio_mo_save_projects(app: AppHandle, content: String) -> Result<(), String> {
   let dir = studio_dir(&app)?;
   std::fs::create_dir_all(&dir).map_err(|e| format!("创建画布目录失败: {e}"))?;
   let path = dir.join("studio-projects.json");
-  let tmp = dir.join("studio-projects.json.tmp");
+  let tmp = dir.join(format!("studio-projects.json.{}.tmp", now_ms()));
   std::fs::write(&tmp, content).map_err(|e| format!("保存画布项目失败: {e}"))?;
   std::fs::rename(&tmp, &path).map_err(|e| format!("保存画布项目失败: {e}"))
 }
 
 #[tauri::command]
-pub fn studio_mo_export_media(app: AppHandle, paths: Vec<String>) -> Result<String, String> {
+pub async fn studio_mo_export_media(app: AppHandle, paths: Vec<String>) -> Result<String, String> {
+  let outputs = studio_dir(&app)?.join("outputs");
+  let outputs_canon = outputs
+    .canonicalize()
+    .map_err(|e| format!("产物目录不可用: {e}"))?;
   let downloads = app
     .path()
     .download_dir()
@@ -331,15 +346,47 @@ pub fn studio_mo_export_media(app: AppHandle, paths: Vec<String>) -> Result<Stri
   let dest = downloads.join("MUSE多线程-创作导出");
   std::fs::create_dir_all(&dest).map_err(|e| format!("创建导出目录失败: {e}"))?;
   let mut copied = 0usize;
+  let mut failed = 0usize;
   for p in &paths {
-    let src = PathBuf::from(p);
-    let Some(name) = src.file_name() else { continue };
-    if std::fs::copy(&src, dest.join(name)).is_ok() {
-      copied += 1;
+    let Ok(src) = PathBuf::from(p).canonicalize() else {
+      failed += 1;
+      continue;
+    };
+    if !src.starts_with(&outputs_canon) {
+      failed += 1;
+      continue;
+    }
+    let Some(name) = src.file_name().map(|n| n.to_string_lossy().to_string()) else {
+      failed += 1;
+      continue;
+    };
+    let mut target = dest.join(&name);
+    let mut seq = 1;
+    while target.exists() {
+      let stem = PathBuf::from(&name)
+        .file_stem()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_else(|| "media".to_string());
+      let ext = PathBuf::from(&name)
+        .extension()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
+      target = dest.join(format!("{stem}-{seq}.{ext}"));
+      seq += 1;
+    }
+    match std::fs::copy(&src, &target) {
+      Ok(_) => copied += 1,
+      Err(_) => failed += 1,
     }
   }
   if copied == 0 {
-    return Err("没有可导出的产物文件".to_string());
+    return Err("没有可导出的产物文件（仅限画布产物目录内）".to_string());
+  }
+  if failed > 0 {
+    return Ok(format!(
+      "{}（成功 {copied} 个，失败 {failed} 个）",
+      dest.to_string_lossy()
+    ));
   }
   Ok(dest.to_string_lossy().to_string())
 }

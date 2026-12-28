@@ -114,8 +114,9 @@ async function loadProjects(): Promise<void> {
       selectedId = nodes[0].id;
       hostRerender?.();
     }
-  } catch {
-    // 首次使用无项目文件，忽略
+  } catch (err) {
+    loaded = false;
+    toast?.(`画布项目读取失败：${String(err)}`);
   }
 }
 
@@ -125,7 +126,7 @@ function saveProjects(): void {
   saveTimer = setTimeout(() => {
     void invoke("studio_mo_save_projects", {
       content: JSON.stringify({ nodes, edges }),
-    }).catch(() => {});
+    }).catch((err) => toast?.(`画布保存失败：${String(err)}`));
   }, 600);
 }
 
@@ -392,7 +393,7 @@ export const studioMoExtension: DesktopExtension = {
   patchOnSnapshot(_prev, ctx) {
     lastAccounts = ctx.snapshot.accounts;
     // 画布激活时吞掉宿主全量重渲染，保住节点拖拽/输入状态；账号状态下次渲染刷新。
-    return ctx.activeTab === "studio-mo" && running;
+    return ctx.activeTab === "studio-mo";
   },
   desktopTabs: [
     {

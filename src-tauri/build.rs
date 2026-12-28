@@ -194,6 +194,10 @@ const APP_COMMANDS: &[&str] = &[
   "test_mcp_server",
   "pick_local_attachment_files",
   "stop_group_relay",
+  "studio_mo_run_node",
+  "studio_mo_load_projects",
+  "studio_mo_save_projects",
+  "studio_mo_export_media",
 ];
 
 fn inject_local_build_env() {

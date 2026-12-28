@@ -3687,9 +3687,18 @@ impl SessionManager {
     })
   }
   /// 八核自用版画布：取账号有效代理（独立扩展 studio_mo 调用）。
-  pub(crate) async fn studio_mo_account_proxy(&self, uuid: &str) -> Option<Url> {
+  pub(crate) async fn studio_mo_account_proxy(
+    &self,
+    uuid: &str,
+  ) -> Result<Option<Url>, String> {
     let locked = self.inner.lock().await;
-    let acc = locked.store.accounts.iter().find(|a| a.uuid == uuid)?;
-    Self::resolve_account_effective_proxy(&locked.store, acc).ok().flatten()
+    let acc = locked
+      .store
+      .accounts
+      .iter()
+      .find(|a| a.provider_id.is_muse() && a.uuid == uuid)
+      .ok_or_else(|| "账号不存在".to_string())?;
+    // 保持上游 fail-closed：代理池不可用时报错，绝不降级直连泄漏 IP。
+    Self::resolve_account_effective_proxy(&locked.store, acc)
   }
 }

@@ -201,6 +201,10 @@
     "allow-account-change-password",
     "allow-account-send-password-reset-code",
     "allow-account-confirm-password-reset",
-    "allow-reset-cloud-e2ee-passphrase"
+    "allow-reset-cloud-e2ee-passphrase",
+    "allow-studio-mo-run-node",
+    "allow-studio-mo-load-projects",
+    "allow-studio-mo-save-projects",
+    "allow-studio-mo-export-media"
   ]
 }

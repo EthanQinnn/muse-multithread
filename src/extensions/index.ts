@@ -122,7 +122,8 @@ export function getDesktopExtensions(): readonly DesktopExtension[] {
 }
 
 export function hasProExtensions(): boolean {
-  return loadedExtensions.length > 0;
+  // 自用画布 studio-mo 不是 Pro 本地扩展，不计入，避免打开上游 Pro 门控。
+  return loadedExtensions.some((ext) => ext.id !== "studio-mo");
 }
 
 export function getDesktopExtensionTabs(): DesktopExtensionTab[] {

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-studio-mo-load-projects"
+description = "Enables the studio_mo_load_projects command without any pre-configured scope."
+commands.allow = ["studio_mo_load_projects"]
+
+[[permission]]
+identifier = "deny-studio-mo-load-projects"
+description = "Denies the studio_mo_load_projects command without any pre-configured scope."
+commands.deny = ["studio_mo_load_projects"]

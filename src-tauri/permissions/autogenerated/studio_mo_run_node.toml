@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-studio-mo-run-node"
+description = "Enables the studio_mo_run_node command without any pre-configured scope."
+commands.allow = ["studio_mo_run_node"]
+
+[[permission]]
+identifier = "deny-studio-mo-run-node"
+description = "Denies the studio_mo_run_node command without any pre-configured scope."
+commands.deny = ["studio_mo_run_node"]
